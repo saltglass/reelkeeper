@@ -33,9 +33,7 @@ type Title = MovieSummary | SeriesSummary;
 
 /** A change to make: one switch, or (series) an episode preset. */
 export type BulkChange =
-  | { monitored: boolean }
-  | { upgrades: boolean }
-  | { monitor: "all" | "future" | "none" };
+  { monitored: boolean } | { upgrades: boolean } | { monitor: "all" | "future" | "none" };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const noun = (kind: BulkKind, n: number) => plural(n, kind === "movie" ? "movie" : "show");

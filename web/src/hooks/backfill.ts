@@ -17,9 +17,7 @@ export const backfillQuery = queryOptions({
 
 /** Where a series version stands in the queue: not in it, being worked on, or waiting at a place (1 is next). */
 export type BackfillStanding =
-  | { kind: "none" }
-  | { kind: "now" }
-  | { kind: "waiting"; place: number };
+  { kind: "none" } | { kind: "now" } | { kind: "waiting"; place: number };
 
 export function backfillStanding(list: Backfill | undefined, versionId: number): BackfillStanding {
   if (list?.now?.versionId === versionId) return { kind: "now" };

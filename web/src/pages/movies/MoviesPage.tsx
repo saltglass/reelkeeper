@@ -30,13 +30,7 @@ import { AddMovieDialog } from "./AddMovieDialog";
 
 type Sort = "title" | "year" | "added" | "size";
 type Filter =
-  | "all"
-  | "downloading"
-  | "missing"
-  | "nofile"
-  | "monitored"
-  | "dupes"
-  | `profile:${number}`;
+  "all" | "downloading" | "missing" | "nofile" | "monitored" | "dupes" | `profile:${number}`;
 
 const sortLabels: Record<Sort, string> = {
   title: "Title",
