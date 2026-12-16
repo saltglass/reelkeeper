@@ -13,8 +13,8 @@
 > valued depth over breadth when directing Claude in its creation, so it will
 > never be a true all-in-one solution. I hope you try it out and like it.
 >
-> As for going forward, it will continue to receive security updates, and if
-> there's a new feature I would like, I'll add it.
+> As for going forward, it will continue to receive security and dependency
+> updates, and if there's a new feature I would like, I'll add it.
 
 <p align="center">
   <img src="web/public/brand/reelkeeper.svg" alt="" width="72">
