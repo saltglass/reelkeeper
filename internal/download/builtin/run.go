@@ -114,9 +114,11 @@ func (e *Engine) sample(now time.Time, dt time.Duration) {
 // has no allowance left: right after a torrent starts again, the shared
 // limiter can still be paying for the reads before it. The peers its tracker
 // just gave it then wait for the next event, which may be the tracker's next
-// answer, a minute away at the least (anacrolix 1.63) and often half an hour.
+// answer, a minute away at the least (anacrolix 1.63 on) and often half an hour.
 // Setting the connection limit to what it already is dials again and drops
-// nothing.
+// nothing. anacrolix 1.66 retries those dials itself once the limiter refills,
+// so this is now only a safety margin; it costs nothing when there's nothing
+// to dial.
 func nudge(t *torrent.Torrent) {
 	t.SetMaxEstablishedConns(connsPerTorrent)
 }
@@ -304,13 +306,17 @@ func (e *Engine) startRunning(en *entry, now time.Time) {
 // record. Used when its files are about to be touched, it is removed, or the
 // client closes. Pausing and queueing use parkRunning instead.
 //
-// A torrent dropped this way is "stale": anacrolix/torrent 1.61–1.63 keeps its
+// A torrent dropped this way is "stale": anacrolix/torrent 1.61–1.63 kept its
 // tracker bookkeeping per (tracker, info hash) for the life of the client and
-// never forgets it, and hands every later announce result to the torrent that
+// never forgot it, and handed every later announce result to the torrent that
 // was first added, which is gone. A torrent added again to the same client
-// would then never be told about the peers its trackers know, and tracker-only
-// (private) torrents would never get peers. So a stale torrent is only ever
-// started in a new client (reconcile).
+// was then never told about the peers its trackers know, and tracker-only
+// (private) torrents never got peers. 1.65 fixed this upstream (it now
+// forgets dormant announce keys), but a stale torrent is still only ever
+// started in a new client (reconcile), as a safety margin until the fix has
+// run in production for a while.
+// TestAnacrolixTorrentReAddedAfterDropIsTrackerBlind skips itself while the
+// fix holds.
 func (e *Engine) stopRunning(en *entry) {
 	if en.running() {
 		e.accountRun(en)

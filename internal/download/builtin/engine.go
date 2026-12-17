@@ -436,7 +436,7 @@ func (e *Engine) Config() Config {
 
 func (e *Engine) settings() Config { return e.Config() }
 
-// Version says which engine this is, such as "Built-in (anacrolix/torrent v1.63.0)".
+// Version says which engine this is, such as "Built-in (anacrolix/torrent v1.66.2)".
 func Version() string {
 	v := "unknown version"
 	if bi, ok := debug.ReadBuildInfo(); ok {

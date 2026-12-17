@@ -34,12 +34,12 @@ func trackerContent(t *testing.T, tr *stubTracker, name string, big int) *conten
 	return makeContent(t, name, contentOpts{announce: tr.url(), big: big})
 }
 
-// The upstream bug, pinned: with anacrolix/torrent 1.61 to 1.63 (upstream issue
-// #1048, closed but never fixed), a torrent dropped from
-// a client and added to it again is never given the peers its tracker returns
-// (the tracker's answers go to the dropped torrent). The engine works around it
-// (stopRunning, parkRunning, reconcile). If this test starts to fail, upstream
-// fixed it, and the workaround can be reconsidered.
+// The upstream bug, watched: with anacrolix/torrent 1.61 to 1.63 (upstream issue
+// #1048), a torrent dropped from a client and added to it again was never given
+// the peers its tracker returns (the tracker's answers went to the dropped
+// torrent). 1.65 fixed it, so on today's version this test skips itself. If it
+// ever fails, the bug is back. The engine still works around it as a safety
+// margin (stopRunning, parkRunning, reconcile).
 func TestAnacrolixTorrentReAddedAfterDropIsTrackerBlind(t *testing.T) {
 	// The seeder and the tracker are made first: the tracker has to know the
 	// content's info hash, and the content has to name the tracker.

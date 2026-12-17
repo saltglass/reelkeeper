@@ -583,12 +583,16 @@ Planned with Dan on 2026-10-13 and 2026-10-15; `release/1.x` retired on
   and **closes its anacrolix client and all sockets**, making new ones when
   allowed; paused flags are never touched. The client is rebuilt on purpose
   for the kill switch (and see below).
-- **Pause in place, never drop-and-re-add.** anacrolix 1.61–1.63 keeps its tracker
-  bookkeeping per (tracker, info hash) for the life of a client and hands every
+- **Pause in place, never drop-and-re-add.** anacrolix 1.61–1.63 kept its tracker
+  bookkeeping per (tracker, info hash) for the life of a client and handed every
   later announce result to the *first* torrent added, which is gone once it is
-  dropped: a torrent dropped and added again to the same client never gets
-  tracker peers again (tracker-only/private torrents never finish).
-  `TestAnacrolixTorrentReAddedAfterDropIsTrackerBlind` pins it. So pausing,
+  dropped: a torrent dropped and added again to the same client never got
+  tracker peers again (tracker-only/private torrents never finished). Fixed
+  upstream in 1.65 (on 1.66.2 since 2026-12-16), and
+  `TestAnacrolixTorrentReAddedAfterDropIsTrackerBlind` now skips itself; if it
+  ever fails again, the bug is back. The workaround stays as a safety margin
+  until 1.66 has run in production for a while (removing it touches pause and
+  queue logic, so it's its own change). So pausing,
   queueing and seed rotation `parkRunning` the torrent (no connections, no data;
   its trackers keep being announced to), and anything that has to `stopRunning`
   (drop) a torrent (recheck, move, removal, storage trouble) marks its hash
@@ -598,8 +602,9 @@ Planned with Dan on 2026-10-13 and 2026-10-15; `release/1.x` retired on
   from 1.63, whatever the tracker says). So a parked torrent keeps the peers
   it was connected to and gets them back when it runs again
   (`dialablePeers`), and each beat `nudge`s a running torrent that knows
-  peers but has none connected: anacrolix skips dialling while the download
-  speed limiter is in debt, and nothing makes it try again. Tests that wait
+  peers but has none connected: anacrolix up to 1.65 skipped dialling while
+  the download speed limiter was in debt and never tried again (1.66 retries
+  once it refills; the nudge stays as a free safety margin). Tests that wait
   for a tracker's next announce must allow over a minute.
 - **The VPN config is a secret** (it holds the private key): stored sealed
   (`downloadClient.vpnConfig`), never in an API answer, a log line or an error
