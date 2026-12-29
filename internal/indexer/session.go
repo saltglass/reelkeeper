@@ -28,6 +28,7 @@ type session struct {
 	ua     string
 	delay  time.Duration
 	solver *solver.Client // nil: requests go straight out
+	login  bool           // the tracker has a login, so the solver needs its cookies
 
 	mu   sync.Mutex
 	next time.Time // earliest start of the next request
@@ -65,6 +66,35 @@ func (s *session) wait(req *http.Request) error {
 	return nil
 }
 
+// solverCookies is which of the session's cookies go along with a solver
+// request: only a tracker login's, and never Cloudflare's own. The solver
+// gets its own clearance. An old one sent along makes TRAWL give up on the
+// challenge after about ten seconds, and since a failed solve returns no
+// cookies, every retry would send the same old one (1337x failed 6 to 8
+// times a day, 2026-12). Sending any cookie also turns off TRAWL's session
+// cache, so public trackers send none.
+func (s *session) solverCookies(u *url.URL) []*http.Cookie {
+	if !s.login {
+		return nil
+	}
+	var out []*http.Cookie
+	for _, c := range s.jar.Cookies(u) {
+		if !cloudflareCookie(c.Name) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// cloudflareCookie: is this one of Cloudflare's own cookies, not the site's?
+func cloudflareCookie(name string) bool {
+	switch name {
+	case "cf_clearance", "__cf_bm", "_cfuvid", "__cfruid":
+		return true
+	}
+	return strings.HasPrefix(name, "cf_chl_")
+}
+
 // Do sends a request, through the solver if the indexer uses one.
 func (s *session) Do(req *http.Request, follow bool) (*http.Response, error) {
 	if err := s.wait(req); err != nil {
@@ -78,7 +108,7 @@ func (s *session) Do(req *http.Request, follow bool) (*http.Response, error) {
 		// browser in the solver, and RSS sync and a search running together
 		// exhausted TRAWL's browsers (seen 2026-10-09).
 		s.solving.Lock()
-		resp, cookies, err := s.solver.Do(req, s.jar.Cookies(req.URL))
+		resp, cookies, err := s.solver.Do(req, s.solverCookies(req.URL))
 		s.solving.Unlock()
 		if err != nil {
 			// The solver may repeat the address (and any key in it).
