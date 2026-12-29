@@ -596,7 +596,9 @@ func (s *Service) build(ix *Indexer, secret map[string]string) (core.Client, err
 		for k, v := range secret {
 			vals[k] = v
 		}
-		return &cardigann.Engine{Def: def, Settings: vals, BaseURL: ix.BaseURL, HTTP: s.newSession(ix, delay, sol)}, nil
+		sess := s.newSession(ix, delay, sol)
+		sess.login = def.Login != nil
+		return &cardigann.Engine{Def: def, Settings: vals, BaseURL: ix.BaseURL, HTTP: sess}, nil
 	case KindTorznab, KindNewznab:
 		return &newznab.Client{URL: ix.BaseURL, APIKey: secret["apiKey"], HTTP: s.newSession(ix, delay, sol)}, nil
 	case KindKnaben:
