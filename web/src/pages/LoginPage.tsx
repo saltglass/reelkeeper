@@ -233,7 +233,6 @@ export function LoginPage() {
                   <Input
                     id="backup-file"
                     type="file"
-                    accept=".backup"
                     className="py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-medium file:text-foreground"
                     disabled={restore.isPending}
                     onChange={(e) => {

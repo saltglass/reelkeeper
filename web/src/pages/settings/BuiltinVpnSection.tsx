@@ -257,10 +257,10 @@ export function BuiltinVpnSection({
                 Paste config
               </Button>
             </div>
+            {/* No accept filter: iOS greys out file types it has no name for, such as this one. */}
             <input
               ref={fileInput}
               type="file"
-              accept=".conf,.txt,text/plain"
               aria-label="WireGuard config file"
               className="sr-only"
               tabIndex={-1}
