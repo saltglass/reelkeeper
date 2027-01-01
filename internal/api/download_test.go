@@ -212,7 +212,7 @@ func TestDownloadClientAPI(t *testing.T) {
 func queueFixture(t *testing.T, db *store.Store, a *app, hash string) (titleID, versionID, downloadID int64) {
 	t.Helper()
 	root := addMovieFixture(t, a)
-	r := a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d,"monitored":false}`, root))
+	r := a.addMovie(root, false)
 	if r.status != 200 {
 		t.Fatalf("add: %d %s", r.status, r.raw)
 	}

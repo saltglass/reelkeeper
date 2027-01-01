@@ -164,7 +164,7 @@ func TestSonarrImportAPI(t *testing.T) {
 		t.Fatalf("add root: %d %s", rr.status, rr.raw)
 	}
 	// Reelkeeper already has Firefly, wanting nothing yet.
-	if r := a.do("POST", "/api/v1/series", fmt.Sprintf(`{"tmdbId":1437,"profileId":1,"rootFolderId":%d,"monitored":false}`, int64(rr.body["id"].(float64)))); r.status != 200 && r.status != 201 {
+	if r := a.addSeries(1, int64(rr.body["id"].(float64)), false); r.status != 200 && r.status != 201 {
 		t.Fatalf("add series: %d %s", r.status, r.raw)
 	}
 	if r := a.do("POST", "/api/v1/profiles", `{"name":"4K","appliesTo":"movie"}`); r.status != 200 {

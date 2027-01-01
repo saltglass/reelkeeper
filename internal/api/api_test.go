@@ -220,6 +220,38 @@ func (a *app) do(method, path, body string, headers ...string) response {
 	return out
 }
 
+// addMovie adds Dune to a movie folder the way Seerr's requests do (there is
+// no endpoint for it here), and returns the movie.
+func (a *app) addMovie(rootID int64, monitored bool) response {
+	a.t.Helper()
+	m, err := a.library.AddMovie(context.Background(), 438631, 1, rootID, monitored)
+	if err != nil {
+		a.t.Fatal(err)
+	}
+	return a.do("GET", fmt.Sprintf("/api/v1/movies/%d", m.ID), "")
+}
+
+// addSeries does the same with Firefly and a TV folder.
+func (a *app) addSeries(profileID, rootID int64, monitored bool) response {
+	a.t.Helper()
+	d, err := a.library.AddSeries(context.Background(), 1437, profileID, rootID, monitored)
+	if err != nil {
+		a.t.Fatal(err)
+	}
+	return a.do("GET", fmt.Sprintf("/api/v1/series/%d", d.ID), "")
+}
+
+// Titles are requested in Seerr: there is no way to add one here.
+func TestTitlesCantBeAddedByHand(t *testing.T) {
+	a := newApp(t, storetest.Open(t, store.SQLite), "")
+	a.setup()
+	for _, path := range []string{"/api/v1/movies", "/api/v1/series"} {
+		if r := a.do("POST", path, `{"tmdbId":438631,"profileId":1,"rootFolderId":1}`); r.status != 405 {
+			t.Errorf("POST %s: %d %s", path, r.status, r.raw)
+		}
+	}
+}
+
 func (a *app) setup() {
 	a.t.Helper()
 	if r := a.do("POST", "/api/v1/auth/setup", `{"username":"dan","password":"a-good-password"}`); r.status != 204 {
@@ -1119,28 +1151,14 @@ func TestSeriesAPI(t *testing.T) {
 			t.Errorf("empty lookup must be []: %v", none)
 		}
 
-		// Adding the same version again conflicts; a movie profile or a movie
-		// folder is refused; a second profile adds a second version.
-		add := func(profile int64, root int64) response {
-			return a.do("POST", "/api/v1/series", fmt.Sprintf(`{"tmdbId":1437,"profileId":%d,"rootFolderId":%d}`, profile, root))
-		}
-		if r := add(1, rootID); r.status != 409 {
-			t.Errorf("duplicate add: %d %s", r.status, r.raw)
-		}
-		if r := add(1, 999999); r.status != 422 {
-			t.Errorf("add to unknown folder: %d %s", r.status, r.raw)
-		}
-		mr := a.do("POST", "/api/v1/library/roots", `{"path":"`+t.TempDir()+`","mediaType":"movie","defaultProfileId":1}`)
-		if r := add(1, int64(mr.body["id"].(float64))); r.status != 422 {
-			t.Errorf("add to a movie folder: %d %s", r.status, r.raw)
-		}
+		// A second profile adds a second version.
 		pr := a.do("POST", "/api/v1/profiles", `{"name":"TV 4K","appliesTo":"series"}`)
 		if pr.status != 200 {
 			t.Fatalf("profile: %d %s", pr.status, pr.raw)
 		}
 		profile2 := int64(pr.body["id"].(float64))
 		r2 := a.do("POST", "/api/v1/library/roots", fmt.Sprintf(`{"path":%q,"mediaType":"series","defaultProfileId":%d}`, t.TempDir(), profile2))
-		if r := add(profile2, int64(r2.body["id"].(float64))); r.status != 200 || len(r.body["versions"].([]any)) != 2 {
+		if r := a.addSeries(profile2, int64(r2.body["id"].(float64)), true); r.status != 200 || len(r.body["versions"].([]any)) != 2 {
 			t.Errorf("second version: %d %s", r.status, r.raw)
 		}
 		// The new version has no files, so it can be removed.
