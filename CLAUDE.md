@@ -597,6 +597,12 @@ Planned with Dan on 2026-10-13 and 2026-10-15; `release/1.x` retired on
   its trackers keep being announced to), and anything that has to `stopRunning`
   (drop) a torrent (recheck, move, removal, storage trouble) marks its hash
   stale, so the client is made anew before that torrent runs again.
+- **anacrolix can forget to ask a tracker** (1.66.2): `mytimer.Timer` drops an
+  update made between its callback returning and the timer being set again,
+  so a torrent added right after its client was made may never be announced.
+  `wakeTrackers` calls `Reannounce` when no announce has started in 5 s
+  (seen as `TestHoldAndReleaseStillGetsTrackerPeers` stuck, 1 run in 20 to 60
+  under load). Not reported upstream yet.
 - **The stall safeguard** (`builtin/stall.go`, ported from Umbra): anacrolix
   now and then loses a request, and with one seeder the download hangs for
   good. A running download that gets nothing for 2 minutes from peers that

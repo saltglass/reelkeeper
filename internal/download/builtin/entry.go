@@ -66,6 +66,8 @@ type entry struct {
 	// stallRetries how many times in a row since then nothing arrived.
 	lastNudge    time.Time
 	stallRetries int
+	// wokeTrackers is when its first announce was last hurried (wakeTrackers).
+	wokeTrackers time.Time
 	// redial is the peers to dial again once the connections the stall
 	// safeguard closed are gone (see redialLocked).
 	redial *redial

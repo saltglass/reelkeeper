@@ -138,8 +138,10 @@ type Engine struct {
 	deleting  map[string]bool
 	deletions sync.WaitGroup
 
-	trk  *trackerLog
-	priv privateSet
+	trk *trackerLog
+	// asked is what the client has asked trackers about (wakeTrackers).
+	asked *askedLog
+	priv  privateSet
 
 	cfgMu sync.RWMutex
 	cfg   Config
@@ -289,7 +291,8 @@ func (e *Engine) clientConfig() *torrent.ClientConfig {
 	cfg.LookupTrackerIp = e.lookupTracker
 	cfg.DhtStartingNodes = e.dhtStartingNodes
 
-	cfg.Slogger = slog.New(&capture{trk: e.trk, out: e.logger})
+	e.asked = &askedLog{}
+	cfg.Slogger = slog.New(&capture{trk: e.trk, asked: e.asked, out: e.logger})
 	cfg.Callbacks.ReadExtendedHandshake = e.privateHandshake
 	cfg.Callbacks.PeerConnAdded = append(cfg.Callbacks.PeerConnAdded, e.privatePeerAdded)
 	return cfg

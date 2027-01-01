@@ -91,6 +91,7 @@ func (e *Engine) sample(now time.Time, dt time.Duration) {
 		if st.PendingPeers > 0 && st.ActivePeers == 0 && st.HalfOpenPeers == 0 {
 			nudge(en.t)
 		}
+		e.wakeTrackers(en, now)
 		if en.info != nil {
 			en.have = haveOf(en.t, en.info, st.PiecesComplete)
 		}

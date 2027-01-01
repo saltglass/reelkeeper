@@ -18,6 +18,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -451,25 +452,43 @@ func unstick(t *testing.T, get func() *torrent.Torrent, s *seeder) {
 			}
 			if still++; still >= 4 {
 				still = 0
-				// anacrolix (from 1.63) forgets a peer once its connection is
-				// closed and asks a tracker again only after a minute or more,
-				// so the peers it was connected to are handed back, as 1.61
-				// kept them itself. Without this a stall became a wait for the
-				// next announce, longer than most tests allow.
-				var again []torrent.PeerInfo
-				for _, pc := range tt.PeerConns() {
-					if pc.Discovery != torrent.PeerSourceIncoming {
-						again = append(again, torrent.PeerInfo{Id: pc.PeerID, Addr: pc.RemoteAddr, Source: pc.Discovery})
-					}
+				// As the stall safeguard does: close the connections, and
+				// once they're gone dial the same peers again (anacrolix
+				// forgets a peer once its connection closes, and the test
+				// trackers are asked once a minute at most).
+				peers := dialableSwarm(tt.KnownSwarm())
+				if s != nil {
+					peers = append(peers, s.peerInfo())
+				}
+				closed := tt.PeerConns()
+				for _, pc := range closed {
 					_ = pc.Close()
 				}
-				tt.AddPeers(again)
-				if s != nil {
-					tt.AddPeers([]torrent.PeerInfo{s.peerInfo()})
-				}
+				go func() {
+					for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+						open := map[*torrent.PeerConn]bool{}
+						for _, pc := range tt.PeerConns() {
+							open[pc] = true
+						}
+						gone := true
+						for _, pc := range closed {
+							gone = gone && !open[pc]
+						}
+						if gone {
+							break
+						}
+					}
+					tt.AddPeers(peers)
+				}()
 			}
 		}
 	}()
+}
+
+// dialableSwarm is the peers of a torrent's known swarm that can be dialed
+// again: not those that connected to us.
+func dialableSwarm(swarm []torrent.PeerInfo) []torrent.PeerInfo {
+	return slices.DeleteFunc(swarm, func(p torrent.PeerInfo) bool { return p.Source == torrent.PeerSourceIncoming })
 }
 
 // engineTorrent is a function that finds a torrent as the engine has it now.
