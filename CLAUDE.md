@@ -597,6 +597,18 @@ Planned with Dan on 2026-10-13 and 2026-10-15; `release/1.x` retired on
   its trackers keep being announced to), and anything that has to `stopRunning`
   (drop) a torrent (recheck, move, removal, storage trouble) marks its hash
   stale, so the client is made anew before that torrent runs again.
+- **The stall safeguard** (`builtin/stall.go`, ported from Umbra): anacrolix
+  now and then loses a request, and with one seeder the download hangs for
+  good. A running download that gets nothing for 2 minutes from peers that
+  have pieces has its connections closed and the same peers dialed again:
+  once more after a minute, then every 5 minutes while nothing comes.
+- **A VPN port is listened on once per tunnel** (`portListener` in `vpn.go`).
+  gVisor keeps a port in use for about a minute after its listener closes if
+  a peer was connected, so a client made anew couldn't listen and every
+  torrent waited.
+- **`/health`** answers 503 once the built-in client hasn't answered for a
+  minute (`BuiltinHost.Stuck`); `reelkeeper healthcheck` asks it. `/ping`
+  only says the web server is up.
 - **anacrolix forgets a peer once its connection closes, and asks a tracker
   again only after the tracker's interval** (never sooner than a minute
   from 1.63, whatever the tracker says). So a parked torrent keeps the peers

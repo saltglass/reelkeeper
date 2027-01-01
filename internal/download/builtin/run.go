@@ -55,6 +55,7 @@ func (e *Engine) step(now time.Time) {
 		e.last = now
 	}
 	e.reconcile(now)
+	e.reconnectStalledLocked(now)
 	e.announceDHTs(now)
 	if now.Sub(e.flush) >= flushEvery {
 		e.flush = now
@@ -291,6 +292,7 @@ func (e *Engine) startRunning(en *entry, now time.Time) {
 	en.prevDown, en.prevUp, en.liveDown, en.liveUp = 0, 0, 0, 0
 	en.downRate, en.upRate = 0, 0
 	en.lastRecv, en.lastSent = time.Time{}, time.Time{}
+	en.lastNudge, en.stallRetries = time.Time{}, 0 // the stall safeguard starts over
 	if en.rec.Private {
 		e.priv.set(en.rec.Hash, true)
 	}
@@ -318,6 +320,7 @@ func (e *Engine) startRunning(en *entry, now time.Time) {
 // TestAnacrolixTorrentReAddedAfterDropIsTrackerBlind skips itself while the
 // fix holds.
 func (e *Engine) stopRunning(en *entry) {
+	en.redial = nil
 	if en.running() {
 		e.accountRun(en)
 		close(en.gone)
@@ -365,6 +368,10 @@ func (e *Engine) parkRunning(en *entry) {
 	t.DisallowDataDownload()
 	t.DisallowDataUpload()
 	en.parkedPeers = e.dialablePeers(t)
+	if en.redial != nil { // the stall safeguard's, not given back yet
+		en.parkedPeers = append(en.parkedPeers, en.redial.peers...)
+		en.redial = nil
+	}
 	en.parkedMax = t.SetMaxEstablishedConns(0) // closes what is connected
 	en.parked = t
 }
@@ -413,6 +420,7 @@ func (e *Engine) unparkRunning(en *entry, now time.Time) {
 	en.prevDown, en.prevUp, en.liveDown, en.liveUp = 0, 0, 0, 0
 	en.downRate, en.upRate = 0, 0
 	en.lastRecv, en.lastSent = time.Time{}, time.Time{}
+	en.lastNudge, en.stallRetries = time.Time{}, 0 // the stall safeguard starts over
 	go e.watch(en, t, en.gone, nil)
 }
 

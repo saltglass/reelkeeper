@@ -84,6 +84,9 @@ type Config struct {
 	// torrents. Tests shorten both.
 	StalledAfter time.Duration
 	Tick         time.Duration
+	// ReconnectStalledAfter is how long a download may receive nothing from
+	// peers that have pieces before it is reconnected to them (stall.go).
+	ReconnectStalledAfter time.Duration
 }
 
 const (
@@ -171,6 +174,9 @@ func Open(cfg Config) (*Engine, error) {
 	}
 	if cfg.StalledAfter <= 0 {
 		cfg.StalledAfter = defaultStalledAfter
+	}
+	if cfg.ReconnectStalledAfter <= 0 {
+		cfg.ReconnectStalledAfter = defaultReconnectStalledAfter
 	}
 	if cfg.Tick <= 0 {
 		cfg.Tick = defaultTick
