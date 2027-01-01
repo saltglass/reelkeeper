@@ -503,8 +503,9 @@ Each has a Test button.
 ## 10. Add your movies and shows
 
 Open Movies or Series in the sidebar. Whatever Reelkeeper found by scanning
-your folders is already there. To have it look for something new, add it with
-the Add movie or Add series button, or connect [Seerr](seerr.md) and request it there.
+your folders is already there. To have it look for something new, connect
+[Seerr](seerr.md) and request it there; Reelkeeper has no way of its own to add
+a title.
 
 To change many titles at once, press **Select** on Movies or Series, tick
 posters or rows (or *Select all N shown* to take everything the current

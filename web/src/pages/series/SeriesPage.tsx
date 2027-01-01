@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
-import { CircleAlert, LayoutGrid, List, Plus, Search, Tv } from "lucide-react";
+import { CircleAlert, LayoutGrid, List, Search, Tv } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DevelopImg } from "@/components/DevelopImg";
 import { PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
@@ -26,7 +26,6 @@ import { tmdbImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { PosterCheck, type Selection, SelectionBar, useSelection } from "../library/BulkEdit";
 import { PageHeader } from "../PageHeader";
-import { AddSeriesDialog } from "./AddSeriesDialog";
 import { progressText, seriesProgress } from "./progress";
 
 type Sort = "title" | "year" | "added" | "missing";
@@ -70,7 +69,6 @@ export function SeriesPage() {
   const [view, setViewState] = useState<"posters" | "table">(() =>
     read("reelkeeper-series-view", "posters"),
   );
-  const [adding, setAdding] = useState(false);
   const sel = useSelection();
 
   const setSort = (s: Sort) => {
@@ -162,15 +160,7 @@ export function SeriesPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Series"
-        description="Every show Reelkeeper keeps and watches for."
-        actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> Add series
-          </Button>
-        }
-      />
+      <PageHeader title="Series" description="Every show Reelkeeper keeps and watches for." />
 
       <div className="mb-6 space-y-4 empty:mb-0">
         {noTvRoots && (
@@ -319,8 +309,6 @@ export function SeriesPage() {
       <p className="mt-6 text-sm text-muted-foreground">
         {shown.length} of {series.data?.length ?? 0} series
       </p>
-
-      <AddSeriesDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 }

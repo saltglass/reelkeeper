@@ -914,35 +914,12 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/MovieSummary" }
         "401": { $ref: "#/components/responses/Unauthorized" }
-    post:
-      tags: [movies]
-      operationId: addMovie
-      summary: Add a movie by its TMDB ID
-      description: Adds the movie (or another version of it) to the library, monitored. Nothing is downloaded yet.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/AddMovie" }
-      responses:
-        "200":
-          description: Added.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/MovieDetail" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-        "409":
-          description: That version of the movie is already in the library.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "422": { $ref: "#/components/responses/ValidationError" }
 
   /movies/lookup:
     get:
       tags: [movies]
       operationId: lookupMovies
-      summary: Search TMDB for movies to add
+      summary: Search TMDB for movies
       parameters:
         - { name: q, in: query, required: true, schema: { type: string } }
       responses:
@@ -1307,35 +1284,12 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/SeriesSummary" }
         "401": { $ref: "#/components/responses/Unauthorized" }
-    post:
-      tags: [series]
-      operationId: addSeries
-      summary: Add a series by its TMDB ID
-      description: Adds the series (or another version of it) to a TV media folder. Nothing is downloaded or created on disk yet.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/AddSeries" }
-      responses:
-        "200":
-          description: Added.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SeriesDetail" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-        "409":
-          description: That version of the series is already in the library.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "422": { $ref: "#/components/responses/ValidationError" }
 
   /series/lookup:
     get:
       tags: [series]
       operationId: lookupSeries
-      summary: Search TMDB for series to add
+      summary: Search TMDB for series
       description: A trailing year narrows the search to series that started that year ("Doctor Who 2005").
       parameters:
         - { name: q, in: query, required: true, schema: { type: string } }
@@ -4847,15 +4801,6 @@ components:
         problems: { type: integer, description: Files that would get a note. }
         current: { type: boolean }
 
-    AddSeries:
-      type: object
-      required: [tmdbId, profileId, rootFolderId]
-      properties:
-        tmdbId: { type: integer }
-        profileId: { type: integer, format: int64 }
-        rootFolderId: { type: integer, format: int64, description: A TV media folder. }
-        monitored: { type: boolean, default: true }
-
     SeriesLookupResult:
       type: object
       required: [tmdbId, title, year, overview, posterPath, inLibrary]
@@ -5689,15 +5634,6 @@ components:
         path: { type: string, description: The folder's name inside the media folder. }
         title: { type: string, description: What it was, e.g. "Dune (2021)". }
         createdAt: { type: string, format: date-time }
-
-    AddMovie:
-      type: object
-      required: [tmdbId, profileId, rootFolderId]
-      properties:
-        tmdbId: { type: integer }
-        profileId: { type: integer, format: int64 }
-        rootFolderId: { type: integer, format: int64 }
-        monitored: { type: boolean, default: true }
 
     LookupResult:
       type: object

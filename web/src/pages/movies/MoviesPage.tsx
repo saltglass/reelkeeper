@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CircleAlert, Film, LayoutGrid, List, Plus, Search } from "lucide-react";
+import { CircleAlert, Film, LayoutGrid, List, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DevelopImg } from "@/components/DevelopImg";
 import { PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
@@ -26,7 +26,6 @@ import { tmdbImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { PosterCheck, type Selection, SelectionBar, useSelection } from "../library/BulkEdit";
 import { PageHeader } from "../PageHeader";
-import { AddMovieDialog } from "./AddMovieDialog";
 
 type Sort = "title" | "year" | "added" | "size";
 type Filter =
@@ -68,7 +67,6 @@ export function MoviesPage() {
   const [view, setViewState] = useState<"posters" | "table">(() =>
     read("reelkeeper-movies-view", "posters"),
   );
-  const [adding, setAdding] = useState(false);
   const sel = useSelection();
   const { deleted, kept } = useSearch({ from: "/app/movies" });
   const navigate = useNavigate();
@@ -173,15 +171,7 @@ export function MoviesPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Movies"
-        description="Everything Reelkeeper keeps and watches for."
-        actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> Add movie
-          </Button>
-        }
-      />
+      <PageHeader title="Movies" description="Everything Reelkeeper keeps and watches for." />
 
       <div className="space-y-4">
         {deleted && (
@@ -342,8 +332,6 @@ export function MoviesPage() {
       <p className="mt-6 text-sm text-muted-foreground">
         {shown.length} of {all.length} movies
       </p>
-
-      <AddMovieDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 }

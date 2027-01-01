@@ -87,7 +87,9 @@ all mediocre" app.
 - Subtitles (Bazarr's job)
 - Music and books
 - Playback or acting as a media server
-- Request management (Seerr's job)
+- Request management (Seerr's job), including adding a movie or series by
+  hand: no button and no API for it. New titles come from Seerr, a library
+  scan or a migration
 - Solving Cloudflare challenges itself
 - Auto-updating
 - Kubernetes manifests
@@ -223,7 +225,7 @@ are two versions of one title, not two instances. Metadata is shared.
   Reelkeeper keeps the file it has and never looks for a better copy, though a
   version with no file is still searched. The root folder's `upgrade_found`
   decides it for movies found from files on disk (scans, review accept, Radarr
-  import); movies added by hand or by Seerr are always true. New folders
+  import); movies added by Seerr are always true. New folders
   default to off; folders from before migration 22 are on. Switching a movie
   folder rewrites every movie version in it. Every `Version` insert must set
   `Upgrades` (Bun writes false for a zero bool).

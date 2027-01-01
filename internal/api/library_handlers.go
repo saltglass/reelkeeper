@@ -368,32 +368,6 @@ func (h *Handlers) GetMovie(w http.ResponseWriter, r *http.Request, id int64) {
 	writeJSON(w, http.StatusOK, toMovieDetail(*m))
 }
 
-// AddMovie adds a movie by TMDB ID.
-func (h *Handlers) AddMovie(w http.ResponseWriter, r *http.Request) {
-	var body gen.AddMovieJSONRequestBody
-	if !decode(w, r, &body) {
-		return
-	}
-	monitored := body.Monitored == nil || *body.Monitored
-	m, err := h.Library.AddMovie(r.Context(), body.TmdbId, body.ProfileId, body.RootFolderId, monitored)
-	if errors.Is(err, library.ErrInUse) {
-		writeError(w, http.StatusConflict, "in_library", "That movie is already in the library with this profile.", nil)
-		return
-	}
-	if err != nil {
-		h.writeLibraryError(w, r, err)
-		return
-	}
-	if monitored {
-		for _, v := range m.Versions {
-			if v.ProfileID == body.ProfileId && v.Monitored {
-				h.searchOnAdd(r.Context(), v.ID)
-			}
-		}
-	}
-	writeJSON(w, http.StatusOK, toMovieDetail(*m))
-}
-
 // LookupMovies searches TMDB.
 func (h *Handlers) LookupMovies(w http.ResponseWriter, r *http.Request, params gen.LookupMoviesParams) {
 	res, err := h.Library.Lookup(r.Context(), params.Q)
