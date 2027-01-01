@@ -4,23 +4,25 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The app's icon look: a square of film with an orange symbol. Icon-only
- * buttons use it (variant "tile"), and so do the icons that head settings
- * cards.
+ * The app's icon look: a small rounded pane. Icon-only buttons use it
+ * (variant "tile"), and so do the icons that head settings cards.
  */
-export const tileClass = "border bg-card text-link";
+export const tileClass = "rounded-lg border border-input bg-muted text-foreground";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[15px] font-semibold transition-colors duration-[calc(120ms*var(--m))] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold transition-colors duration-[calc(120ms*var(--m))] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:brightness-110",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-transparent hover:bg-muted",
+        destructive: "bg-destructive text-destructive-foreground hover:brightness-110",
+        outline: "border border-input bg-muted hover:bg-accent",
         ghost: "hover:bg-muted",
         link: "text-link underline-offset-4 hover:underline",
-        tile: cn(tileClass, "hover:border-input aria-pressed:border-ring"),
+        tile: cn(
+          tileClass,
+          "hover:bg-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground aria-pressed:border-ring/60",
+        ),
       },
       size: {
         default: "min-h-11 px-4",

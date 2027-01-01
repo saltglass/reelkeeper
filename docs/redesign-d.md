@@ -1,5 +1,8 @@
 # UI redesign: direction D, "Contact sheet"
 
+> Replaced on 2027-01-01 by the glass design, docs/redesign-glass.md. Kept as a
+> record.
+
 Dan chose direction D on 2026-11-04 (designs: the "Reelkeeper redesign: C vs D"
 canvas on claude.ai, bottom row). The old look (near-black, violet-to-cyan
 gradient, page glow, rounded soft-shadow cards, stat cards) goes away

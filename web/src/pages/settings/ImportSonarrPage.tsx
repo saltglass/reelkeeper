@@ -159,7 +159,7 @@ export function ImportSonarrPage() {
             >
               <select
                 id="sonarr-profile"
-                className="w-full max-w-xs min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+                className="w-full max-w-xs min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
                 value={profileId ?? ""}
                 onChange={(e) => edit(setChosen)(Number(e.target.value))}
               >

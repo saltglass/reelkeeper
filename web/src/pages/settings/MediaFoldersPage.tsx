@@ -183,7 +183,7 @@ function RootCard({ root, index }: { root: RootFolder; index: number }) {
         >
           <select
             id={`profile-${root.id}`}
-            className="w-full max-w-xs min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+            className="w-full max-w-xs min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
             value={root.defaultProfileId}
             onChange={(e) =>
               update.mutate({
@@ -405,7 +405,7 @@ function AddRootDialog({
           >
             <select
               id="root-type"
-              className="w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+              className="w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
               value={mediaType}
               onChange={(e) => setMediaType(e.target.value as "movie" | "series")}
             >
@@ -477,7 +477,7 @@ function AddRootDialog({
           >
             <select
               id="root-profile"
-              className="w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+              className="w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
               value={profileId}
               onChange={(e) => setProfileId(Number(e.target.value))}
             >

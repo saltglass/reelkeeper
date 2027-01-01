@@ -3,128 +3,101 @@
 /*
  * Theme tokens. All colours in the UI come from these variables, so a
  * public release can be rebranded by changing these blocks (and the files in
- * public/brand/). The look is a photographer's contact sheet (direction D,
- * docs/redesign-d.md): a warm dark sheet, black film strips with sprocket
- * holes, orange edge print, and a red grease pencil for the selected item.
+ * public/brand/). The look is glass (docs/redesign-glass.md): rounded,
+ * see-through, outlined panels floating over a still background picture
+ * (components/Background.tsx).
  *
  * One theme is active at a time, chosen with data-theme on <html> (see
- * src/hooks/theme.ts). Every theme defines the same names. Every text pair
- * meets 4.5:1 contrast, and High contrast meets 7:1. Dark-ground themes also
- * get the .dark class. The theme ids are listed here, in theme.ts and in the
- * script in web/index.html; keep the three in step (theme.test.tsx checks
- * theme.ts).
+ * src/hooks/theme.ts). Every theme defines the same names. Text meets 4.5:1
+ * contrast, and High contrast meets 7:1. Dark-ground themes also get the
+ * .dark class. The theme ids are listed here, in theme.ts and in the script in
+ * web/index.html; keep the three in step (theme.test.tsx checks theme.ts).
  *
- * Film (--film) stays black in every theme: the light theme is a contact
- * sheet printed on cream paper, so text on film uses --film-foreground and
- * edge print on film uses --edge-film. --card is a raised panel (settings
- * cards, menus): black film in the dark themes, lighter paper in light.
+ * --background is the solid ground. --card is the tint of a panel, --field
+ * the darker well of a text box, and --popover the nearly solid glass of
+ * dialogs, menus and floating bars.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Reelkeeper Dark (the default): the contact sheet. */
+/* Reelkeeper Dark (the default). */
 :root,
 [data-theme="dark"] {
-  --background: #1b1a19;
-  --foreground: #e6e2d8;
-  --card: #0b0b0a;
-  --card-foreground: #e6e2d8;
-  --film: #0b0b0a;
-  --film-foreground: #e6e2d8;
-  --film-muted: #9e998e;
-  --film-success: #8fcb86;
-  --film-warning: #e8c15a;
-  --film-downloading: #7fb2e5;
-  --film-destructive: #f0a04b;
-  --film-well: #2a2927;
-  --film-link: #f0a04b;
-  --sidebar: #121211;
-  --muted: #2a2927;
-  --muted-foreground: #9e998e;
-  --placeholder: #9e998e;
-  --border: #2b2a28;
-  --input: #77736a;
+  --background: #0e0f15;
+  --foreground: #f3f1ec;
+  --card: rgb(12 12 17 / 0.56);
+  --card-long: rgb(14 14 20 / 0.72);
+  --card-foreground: #f3f1ec;
+  --sheen: rgb(255 255 255 / 0.07);
+  --line: rgb(255 255 255 / 0.16);
+  --popover: rgb(22 22 29 / 0.86);
+  --field: rgb(0 0 0 / 0.28);
+  --muted: rgb(255 255 255 / 0.09);
+  --muted-foreground: #c3c0ba;
+  --placeholder: #c3c0ba;
+  --border: rgb(255 255 255 / 0.11);
+  --input: rgb(255 255 255 / 0.22);
   --ring: #f0a04b;
   --primary: #f0a04b;
-  --primary-foreground: #1a1208;
-  --accent: #2a2927;
-  --accent-foreground: #f0a04b;
-  --destructive: #f0a04b;
-  --destructive-foreground: #1a1208;
-  --success: #8fcb86;
-  --warning: #e8c15a;
-  --link: #f0a04b;
-  --edge: #e08a2e;
-  --edge-film: #e08a2e;
-  --selection: #e5483b;
-  --downloading: #7fb2e5;
-  --sprocket: #33312e;
-  --frame-lit: #e6e2d8;
+  --primary-foreground: #1d1207;
+  --accent: rgb(255 255 255 / 0.13);
+  --accent-foreground: #ffc27d;
+  --destructive: #ff9d8a;
+  --destructive-foreground: #2a0d06;
+  --success: #93d68a;
+  --warning: #edc967;
+  --link: #f5ae63;
+  --downloading: #a3cbf5;
   --logo: #f0a04b;
-  --shadow-card: none;
-  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 18px 44px rgb(0 0 0 / 0.28);
+  --shadow-pop: 0 20px 50px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
-/* Reelkeeper Light: the same contact sheet printed on cream paper. */
+/* Reelkeeper Light: frosted white glass over a pale ground. */
 [data-theme="light"] {
-  --background: #efebe3;
+  --background: #e6e1d8;
   --foreground: #1b1a19;
-  --card: #f7f4ee;
+  --card: rgb(255 253 249 / 0.68);
+  --card-long: rgb(255 253 249 / 0.82);
   --card-foreground: #1b1a19;
-  --film: #0b0b0a;
-  --film-foreground: #e6e2d8;
-  --film-muted: #9e998e;
-  --film-success: #8fcb86;
-  --film-warning: #e8c15a;
-  --film-downloading: #7fb2e5;
-  --film-destructive: #f0a04b;
-  --film-well: #2a2927;
-  --film-link: #f0a04b;
-  --sidebar: #e4dfd5;
-  --muted: #e0dbd0;
-  --muted-foreground: #5a554d;
-  --placeholder: #5a554d;
-  --border: #d3cdc1;
-  --input: #77716a;
+  --sheen: rgb(255 255 255 / 0.35);
+  --line: rgb(70 48 24 / 0.2);
+  --popover: rgb(251 248 243 / 0.93);
+  --field: rgb(255 255 255 / 0.6);
+  --muted: rgb(70 48 24 / 0.08);
+  --muted-foreground: #544f48;
+  --placeholder: #5c564e;
+  --border: rgb(70 48 24 / 0.14);
+  --input: rgb(70 48 24 / 0.34);
   --ring: #874d0b;
   --primary: #f0a04b;
-  --primary-foreground: #1a1208;
-  --accent: #e0dbd0;
-  --accent-foreground: #874d0b;
-  --destructive: #9e3019;
+  --primary-foreground: #1d1207;
+  --accent: rgb(70 48 24 / 0.11);
+  --accent-foreground: #7a440a;
+  --destructive: #96290f;
   --destructive-foreground: #ffffff;
-  --success: #2e6b37;
-  --warning: #7a5800;
-  --link: #874d0b;
-  --edge: #874d0b;
-  --edge-film: #e08a2e;
-  --selection: #c8352a;
-  --downloading: #1f5f99;
-  --sprocket: #33312e;
-  --frame-lit: #e6e2d8;
+  --success: #245c2d;
+  --warning: #6b4c00;
+  --link: #7f480a;
+  --downloading: #1b568c;
   --logo: #b8631a;
-  --shadow-card: none;
-  --shadow-pop: 0 12px 32px rgba(27, 26, 25, 0.22);
+  --shadow-card: 0 14px 34px rgb(70 48 24 / 0.12);
+  --shadow-pop: 0 18px 44px rgb(70 48 24 / 0.28);
   color-scheme: light;
 }
 
-/* High contrast: 7:1 for every text pair, borders instead of shades. */
+/* High contrast: 7:1 for every text pair, solid panels, no picture behind. */
 [data-theme="contrast"] {
   --background: #000000;
   --foreground: #ffffff;
   --card: #0a0a0a;
+  --card-long: #0a0a0a;
   --card-foreground: #ffffff;
-  --film: #0a0a0a;
-  --film-foreground: #ffffff;
-  --film-muted: #d4d4d8;
-  --film-success: #6ee7a0;
-  --film-warning: #fcd34d;
-  --film-downloading: #9ccaff;
-  --film-destructive: #ff8a8a;
-  --film-well: #1a1a1a;
-  --film-link: #ffc266;
-  --sidebar: #000000;
-  --muted: #1a1a1a;
+  --sheen: transparent;
+  --line: #a1a1aa;
+  --popover: #0a0a0a;
+  --field: #000000;
+  --muted: #1f1f1f;
   --muted-foreground: #d4d4d8;
   /* Dimmer than the white of a real value, so an example isn't mistaken
      for a setting (still 7.8:1). */
@@ -134,23 +107,37 @@
   --ring: #ffff66;
   --primary: #ffc266;
   --primary-foreground: #000000;
-  --accent: #1a1a1a;
+  --accent: #262626;
   --accent-foreground: #ffc266;
   --destructive: #ff8a8a;
   --destructive-foreground: #000000;
   --success: #6ee7a0;
   --warning: #fcd34d;
   --link: #ffc266;
-  --edge: #ffb060;
-  --edge-film: #ffb060;
-  --selection: #ff6b5e;
   --downloading: #9ccaff;
-  --sprocket: #555555;
-  --frame-lit: #ffffff;
   --logo: #ffc266;
   --shadow-card: none;
   --shadow-pop: none;
   color-scheme: dark;
+}
+
+/* The violet and cyan glow brings its own accent: orange clashes with it. A
+   Custom accent still wins (theme.ts sets it on <html> itself). */
+[data-background="violet"][data-theme="dark"] {
+  --ring: #b7a2ff;
+  --primary: #b7a2ff;
+  --primary-foreground: #140b33;
+  --accent-foreground: #d2c5ff;
+  --link: #c6b6ff;
+  --logo: #b7a2ff;
+}
+[data-background="violet"][data-theme="light"] {
+  --ring: #5a35b8;
+  --primary: #6a43cf;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #4f2da6;
+  --link: #5430ae;
+  --logo: #6a43cf;
 }
 
 @theme inline {
@@ -158,9 +145,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-film: var(--film);
-  --color-film-foreground: var(--film-foreground);
-  --color-sidebar: var(--sidebar);
+  --color-popover: var(--popover);
+  --color-field: var(--field);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-placeholder: var(--placeholder);
@@ -175,36 +161,26 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  /* Text links and info badges. */
+  /* Text links. */
   --color-link: var(--link);
-  /* Edge print: status and frame numbers, in mono capitals. */
-  --color-edge: var(--edge);
-  --color-edge-film: var(--edge-film);
-  /* The grease pencil: only the selected or keyboard-focused item. */
-  --color-selection: var(--selection);
   --color-downloading: var(--downloading);
-  --color-sprocket: var(--sprocket);
-  --color-frame-lit: var(--frame-lit);
   --color-logo: var(--logo);
-  /* Film is square: no rounded corners anywhere. The names stay so existing
-     classes keep working. */
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  /* No shadows except on menus and dialogs. */
-  --shadow-xs: var(--shadow-card);
-  --shadow-sm: var(--shadow-card);
+  /* Controls are 14px round, boxes inside a panel 14px, panels 22px. */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 17px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+  --shadow-xs: none;
+  --shadow-sm: none;
   --shadow-md: var(--shadow-card);
   --shadow-lg: var(--shadow-pop);
   --shadow-xl: var(--shadow-pop);
-  --font-sans: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
-  /* Headings, page titles and the wordmark: condensed capitals. */
-  --font-condensed: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Only for paths, release names and keys. */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -216,15 +192,29 @@
   #root {
     height: 100%;
   }
+  :root {
+    /* Room at the bottom of a small screen for the floating menu there. */
+    --dock: 92px;
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --dock: 0px;
+    }
+  }
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
   }
   h1,
   h2 {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+  }
+  select option {
+    background: var(--background);
+    color: var(--foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -265,19 +255,17 @@
 /* Shared animations; durations scale with --m. */
 /* No blur here: <main> holds the whole page, and blurring a long one (every
    movie poster) needs more memory than iPhone Safari allows a tab, so the
-   tab crashes and reloads. */
+   tab crashes and reloads. No opacity either: while <main> fades, the glass
+   panels in it can't blur what's behind them, and would snap at the end. */
 @keyframes page-in {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
-/* Lists, frames and cards develop in: they fade up from the dark, like a
-   print in the tray. Opacity only, nothing slides, scales or bounces. */
+/* Panels and list rows fade up. Opacity only, nothing slides or bounces. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -345,7 +333,7 @@
 .animate-rise:nth-child(n + 25) {
   animation: none;
 }
-/* Pictures develop: clear until loaded, then they fade up (DevelopImg). */
+/* Pictures are clear until loaded, then they fade up (DevelopImg). */
 .develop {
   opacity: 0;
   transition: opacity calc(700ms * var(--m)) ease-out;
@@ -360,11 +348,12 @@
   animation: pop-in calc(520ms * var(--m)) cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* A live marker: a small square in the current colour. It stays still,
-   like the rest of the contact sheet; the words beside it say what's live. */
+/* A live marker: a dot in the current colour. It stays still; the words
+   beside it say what's live. */
 .ping-dot {
   width: 7px;
   height: 7px;
+  border-radius: 50%;
   background: currentColor;
   flex: none;
 }
@@ -464,124 +453,114 @@
   content-visibility: visible;
 }
 
-/* Poster frames (Movies and Series): no lift, shine or shadow. Hover and
-   keyboard focus draw the grease-pencil loop (.grease, below). */
-
 /*
- * Contact-sheet parts (docs/redesign-d.md). All static: nothing here
- * animates, so long lists and the poster grid stay cheap on phones.
+ * Glass (docs/redesign-glass.md). Everything here is still, so long lists and
+ * the poster grid stay cheap on phones.
  */
-
-/* Inside film, every colour switches to its on-film version, so text,
-   edge print and status stay readable on black in the light theme too. */
-.film,
-.film-v,
-.film-cell {
-  --foreground: var(--film-foreground);
-  --muted-foreground: var(--film-muted);
-  --edge: var(--edge-film);
-  --success: var(--film-success);
-  --warning: var(--film-warning);
-  --downloading: var(--film-downloading);
-  --destructive: var(--film-destructive);
-  --muted: var(--film-well);
-  --border: var(--sprocket);
-  --input: var(--film-muted);
-  --link: var(--film-link);
-  --ring: var(--film-link);
-  --accent-foreground: var(--film-link);
-  --card: var(--film);
-  --card-foreground: var(--film-foreground);
-  --background: var(--film);
-  color: var(--film-foreground);
+@layer components {
+  /* A panel: a tint of the ground, a light sheen from the top left and an
+     outline. The outline is 2px because a 1px one fades out at the rounded
+     corners on an ordinary (not high-density) screen. */
+  .glass {
+    background:
+      linear-gradient(160deg, var(--sheen), transparent 45%) 0 0 / 100% 100% no-repeat var(--card);
+    border: 2px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+  }
+  /* A panel that can be thousands of rows tall (library, lists): a flat,
+     stronger tint, and never a blur. Blurring one that size needs more memory
+     than iPhone Safari allows a tab. */
+  .glass-long {
+    background: var(--card-long);
+  }
+  /* Dialogs, menus and floating bars: nearly solid, over whatever is behind. */
+  .glass-pop {
+    background: var(--popover);
+    border: 2px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow-pop);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+  }
+  [data-theme="contrast"] .glass-pop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
-/* One poster's cell in a grid: its own piece of film, with holes above and
-   below. Cells sit edge to edge, so each row of the grid reads as a strip. */
-.film-cell {
-  --holes: repeating-linear-gradient(90deg, transparent 0 9px, var(--sprocket) 9px 19px);
-  background:
-    var(--holes) 0 4px / 100% 9px no-repeat,
-    var(--holes) 0 calc(100% - 4px) / 100% 9px no-repeat,
-    var(--film);
-  padding: 20px 8px 20px;
+/* Backgrounds with sharp detail are frosted behind panels, so text stays easy
+   to read. On small screens the tint is stronger instead, which is cheaper. */
+:is(
+  [data-background="wall"],
+  [data-background="still"],
+  [data-background="lights"],
+  [data-background="reel"]
+) {
+  --card-long: color-mix(in srgb, var(--background) 86%, transparent);
+  @media (max-width: 1023px) {
+    --card: color-mix(in srgb, var(--background) 80%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .glass:not(.glass-long, .glass-pop) {
+      -webkit-backdrop-filter: blur(22px) saturate(1.35);
+      backdrop-filter: blur(22px) saturate(1.35);
+    }
+  }
+}
+[data-theme="contrast"][data-background] {
+  --card: #0a0a0a;
+  --card-long: #0a0a0a;
 }
 
-/* A film strip: black stock with a row of sprocket holes along the top and
-   bottom edges (.film) or down both sides (.film-v). The holes are
-   backgrounds, so children are free to use ::before and ::after. */
-.film {
-  --holes: repeating-linear-gradient(90deg, transparent 0 9px, var(--sprocket) 9px 19px);
-  background:
-    var(--holes) 0 4px / 100% 9px no-repeat,
-    var(--holes) 0 calc(100% - 4px) / 100% 9px no-repeat,
-    var(--film);
-  color: var(--film-foreground);
-  padding: 20px 16px;
-}
-.film-v {
-  --holes: repeating-linear-gradient(180deg, transparent 0 9px, var(--sprocket) 9px 19px);
-  background:
-    var(--holes) 4px 0 / 9px 100% no-repeat,
-    var(--holes) calc(100% - 4px) 0 / 9px 100% no-repeat,
-    var(--film);
-  color: var(--film-foreground);
-  padding: 6px 22px;
-}
-
-/* Edge print: status and frame numbers, as printed along a film's edge. */
-.edge-print {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--edge);
-}
-.film .edge-print,
-.film-v .edge-print {
-  color: var(--edge-film);
-}
-/* A section label: mono capitals, spaced, muted. */
-.label-caps {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-
-/* The grease pencil: a hand-drawn red loop around the selected item, and
-   around a poster or row that has keyboard focus (it replaces the focus
-   ring there). Static, so it costs nothing on long lists. */
-.grease {
+/* A poster in the Movies and Series grids. The selected one, and the one with
+   keyboard focus, gets an outline in the accent colour. */
+.poster {
   position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(165deg, #4a4a52, #26262c);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
 }
-.grease:focus-visible {
-  outline: none;
-}
-.grease:focus-visible::after,
-.grease[data-selected="true"]::after {
+.poster::after {
   content: "";
   position: absolute;
-  inset: -8px -7px;
-  border: 3px solid var(--selection);
-  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
-  transform: rotate(-2deg);
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: inherit;
   pointer-events: none;
-  z-index: 2;
 }
-/* Wide rows get a flatter loop. */
-.grease-row:focus-visible::after,
-.grease-row[data-selected="true"]::after {
-  inset: -4px -6px;
-  border-radius: 4% 3% 5% 3% / 40% 50% 45% 55%;
-  transform: rotate(-0.4deg);
+.poster:focus-visible,
+.poster[data-selected="true"] {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+/* Quality tags on a poster: dark in every theme, over any artwork. They let
+   clicks through to the poster. */
+.poster-tags {
+  --foreground: #fff;
+  --muted: rgb(10 10 14 / 0.78);
+  --muted-foreground: #fff;
+  --warning: #edc967;
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  left: 9px;
+  pointer-events: none;
+}
+.poster-tags.bottom-7 {
+  bottom: 28px;
+}
+.row-selected {
+  background: var(--accent);
+  box-shadow: inset 3px 0 0 var(--ring);
 }
 
-/* Wanted titles: not exposed yet. The artwork goes dark and grey; titles and
-   captions stay full strength, so they remain readable. */
-.unexposed img,
-.unexposed .poster-art {
-  filter: grayscale(1) brightness(0.4);
+/* Titles that aren't on disk yet: the artwork is greyed; titles and captions
+   stay full strength, so they remain readable. */
+.unexposed img {
+  filter: grayscale(1) brightness(0.55);
 }

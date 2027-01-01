@@ -2,18 +2,16 @@ import { useCallback, useSyncExternalStore } from "react";
 import { buildCustomTheme, type ThemeVars } from "@/lib/color";
 
 /**
- * Appearance: the theme, motion, poster titles and queue button symbols,
- * remembered per browser (Settings → General → Appearance). Changes apply at
+ * Appearance: the theme, background, motion, poster titles and queue button
+ * symbols, remembered per browser (Settings → General → Appearance). Changes apply at
  * once, everywhere, because every component reads one shared store.
  *
  * The themes are blocks of colours in index.css, selected with data-theme on
- * <html>. All three are the contact sheet (docs/redesign-d.md): "dark" is the
- * default, "light" is the same sheet printed on cream paper, "contrast" meets
- * 7:1. "system" follows the browser between Dark and Light. "custom" swaps
+ * <html>. Dark and Light are glass over a background picture
+ * (docs/redesign-glass.md); "contrast" meets 7:1 and is solid, with no picture. "system" follows the browser between Dark and Light. "custom" swaps
  * the orange for one accent colour (lib/color.ts), set on <html> over its
  * base theme. `dark` says whether a theme has a dark ground (it also gets the
- * .dark class). `swatch` is [sheet, film, accent, edge print], for the
- * picker's preview.
+ * .dark class). `swatch` is [ground, panel, accent], for the picker's preview.
  *
  * Adding a theme: a [data-theme="id"] block in index.css, an entry here, and
  * the id in the script in web/index.html, which applies the saved choice
@@ -24,21 +22,37 @@ export const themes = [
     id: "dark",
     name: "Reelkeeper Dark",
     dark: true,
-    swatch: ["#1b1a19", "#0b0b0a", "#f0a04b", "#e08a2e"],
+    swatch: ["#0e0f15", "#2b2826", "#f0a04b"],
   },
   {
     id: "light",
     name: "Reelkeeper Light",
     dark: false,
-    swatch: ["#efebe3", "#0b0b0a", "#f0a04b", "#874d0b"],
+    swatch: ["#e6e1d8", "#faf7f1", "#f0a04b"],
   },
   {
     id: "contrast",
     name: "High contrast",
     dark: true,
-    swatch: ["#000000", "#0a0a0a", "#ffc266", "#ffb060"],
+    swatch: ["#000000", "#0a0a0a", "#ffc266"],
   },
 ] as const;
+
+/**
+ * What's behind the panels (components/Background.tsx draws each one). The
+ * ids are also in the script in web/index.html.
+ */
+export const backgrounds = [
+  { id: "beam", name: "Projector beam" },
+  { id: "artwork", name: "Glow from your artwork" },
+  { id: "amber", name: "Amber glow" },
+  { id: "violet", name: "Violet and cyan glow" },
+  { id: "wall", name: "Poster wall" },
+  { id: "still", name: "Film still" },
+  { id: "lights", name: "Out-of-focus lights" },
+  { id: "reel", name: "Film reel" },
+] as const;
+export type BackgroundId = (typeof backgrounds)[number]["id"];
 
 /** Themes from before the contact-sheet redesign, and the one each became. */
 const retiredThemes: Record<string, ThemeId> = {
@@ -54,6 +68,7 @@ export type Motion = "lively" | "subtle" | "off";
 
 export type Appearance = {
   theme: Theme;
+  background: BackgroundId;
   motion: Motion;
   /** Title and year under each poster in the Movies and Series grids. */
   posterTitles: boolean;
@@ -66,6 +81,7 @@ export type Appearance = {
 
 export const defaultAppearance: Appearance = {
   theme: "system",
+  background: "beam",
   motion: "lively",
   posterTitles: true,
   queueSymbols: true,
@@ -79,6 +95,7 @@ const legacyThemeKeys = ["reelkeeper-theme"];
 
 const isThemeId = (t: unknown): t is ThemeId => themes.some((x) => x.id === t);
 const isTheme = (t: unknown): t is Theme => t === "system" || t === "custom" || isThemeId(t);
+const isBackground = (b: unknown): b is BackgroundId => backgrounds.some((x) => x.id === b);
 const isMotion = (m: unknown): m is Motion => m === "lively" || m === "subtle" || m === "off";
 const isHex = (s: unknown): s is string => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
 
@@ -94,6 +111,7 @@ function read(): Appearance {
         const now = retiredThemes[saved.theme];
         if (now) a.theme = now;
       }
+      if (isBackground(saved.background)) a.background = saved.background;
       if (isMotion(saved.motion)) a.motion = saved.motion;
       if (typeof saved.posterTitles === "boolean") a.posterTitles = saved.posterTitles;
       if (typeof saved.queueSymbols === "boolean") a.queueSymbols = saved.queueSymbols;
@@ -138,6 +156,7 @@ function apply(a: Appearance) {
   const id = resolveTheme(a);
   root.dataset.theme = id;
   root.classList.toggle("dark", themes.find((t) => t.id === id)?.dark ?? true);
+  root.dataset.background = a.background;
   root.dataset.motion = a.motion;
   const vars = a.theme === "custom" ? buildCustomTheme(a.customAccent, a.customBase) : null;
   for (const name of customVarNames) {

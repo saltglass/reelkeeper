@@ -47,6 +47,17 @@ describe("appearance card", () => {
     expect(screen.getAllByText("#f0a04b").length).toBeGreaterThan(0);
   });
 
+  it("changes the background, which High contrast turns off", async () => {
+    await open();
+    const pick = screen.getByLabelText("Background");
+    expect(pick).toHaveDisplayValue("Projector beam");
+    await userEvent.selectOptions(pick, "Film reel");
+    expect(document.documentElement.dataset.background).toBe("reel");
+    await userEvent.click(screen.getByRole("button", { name: /High contrast/ }));
+    expect(pick).toBeDisabled();
+    expect(screen.getByText(/plain black background/)).toBeInTheDocument();
+  });
+
   it("changes motion", async () => {
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Off" }));

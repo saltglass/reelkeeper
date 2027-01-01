@@ -2,9 +2,17 @@ import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { controlClass } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
-import { type Motion, type Theme, themes, useAppearance } from "@/hooks/theme";
+import {
+  type BackgroundId,
+  backgrounds,
+  type Motion,
+  type Theme,
+  themes,
+  useAppearance,
+} from "@/hooks/theme";
 import { accentPresets, buildCustomTheme, contrastChecks } from "@/lib/color";
 import { cn } from "@/lib/utils";
 
@@ -26,22 +34,22 @@ const motionChoices: { value: Motion; label: string; help: string }[] = [
   },
 ];
 
+const usesArtwork = new Set<BackgroundId>(["artwork", "wall", "still"]);
+
 const orange = "#f0a04b";
 
 type Swatch = {
   id: Theme;
   name: string;
-  /** CSS backgrounds for the preview: the sheet, a strip of film, the accent
-   * button and the edge print. */
+  /** CSS backgrounds for the preview: the ground, a panel and the accent. */
   ground: string;
-  film: string;
+  panel: string;
   chip: string;
-  edge: string;
 };
 
 /**
- * Settings → General → Appearance: theme, the Custom accent, motion, poster
- * titles and symbols on the Queue buttons. Everything applies at once
+ * Settings → General → Appearance: theme, the Custom accent, background, motion,
+ * poster titles and symbols on the Queue buttons. Everything applies at once
  * and is remembered in this browser only (hooks/theme.ts), so there's no Save button.
  */
 export function AppearanceCard() {
@@ -52,26 +60,23 @@ export function AppearanceCard() {
     {
       id: "system",
       name: "Match system",
-      ground: "linear-gradient(135deg, #1b1a19 0 50%, #efebe3 50% 100%)",
-      film: "#0b0b0a",
+      ground: "linear-gradient(135deg, #0e0f15 0 50%, #e6e1d8 50% 100%)",
+      panel: "rgb(128 122 115 / 0.45)",
       chip: "#f0a04b",
-      edge: "#e08a2e",
     },
     ...themes.map((t) => ({
       id: t.id as Theme,
       name: t.name,
       ground: t.swatch[0],
-      film: t.swatch[1],
+      panel: t.swatch[1],
       chip: t.swatch[2],
-      edge: t.swatch[3],
     })),
     {
       id: "custom",
       name: "Custom",
-      ground: appearance.customBase === "light" ? "#efebe3" : "#1b1a19",
-      film: "#0b0b0a",
+      ground: appearance.customBase === "light" ? "#e6e1d8" : "#0e0f15",
+      panel: appearance.customBase === "light" ? "#faf7f1" : "#2b2826",
       chip: custom.primary,
-      edge: custom.edge,
     },
   ];
 
@@ -87,7 +92,8 @@ export function AppearanceCard() {
         <div className="min-w-0 flex-1 space-y-1">
           <CardTitle>Appearance</CardTitle>
           <CardDescription>
-            Pick a theme and how lively Reelkeeper feels. Changes apply right away, just for you.
+            Pick a theme, what sits behind it and how lively Reelkeeper feels. Changes apply right
+            away, just for you.
           </CardDescription>
         </div>
         <Badge>Saved automatically</Badge>
@@ -103,28 +109,22 @@ export function AppearanceCard() {
                 aria-pressed={on}
                 onClick={() => update({ theme: t.id })}
                 className={cn(
-                  "grease cursor-pointer border bg-background p-2 text-left hover:border-input",
-                  on && "border-primary",
+                  "cursor-pointer rounded-xl border bg-field p-2 text-left hover:border-input",
+                  on && "border-ring",
                 )}
               >
                 <span
-                  className="relative block h-16 overflow-hidden"
+                  className="relative block h-16 overflow-hidden rounded-md"
                   style={{ background: t.ground }}
                   aria-hidden="true"
                 >
                   <span
-                    className="absolute top-2 left-2 h-2.5 w-7"
+                    className="absolute inset-x-3 top-3 bottom-3 rounded-md border border-white/20"
+                    style={{ background: t.panel }}
+                  />
+                  <span
+                    className="absolute bottom-5 left-5 h-2 w-8 rounded-full"
                     style={{ background: t.chip }}
-                  />
-                  <span
-                    className="absolute right-2 bottom-2 left-2 h-7"
-                    style={{
-                      background: `repeating-linear-gradient(90deg, transparent 0 4px, #33312e 4px 8px) 0 2px / 100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 4px, #33312e 4px 8px) 0 calc(100% - 2px) / 100% 3px no-repeat, ${t.film}`,
-                    }}
-                  />
-                  <span
-                    className="absolute bottom-[19px] left-3.5 h-1 w-10"
-                    style={{ background: t.edge }}
                   />
                 </span>
                 <span className="mt-2 flex items-center justify-between gap-1.5 px-0.5 text-xs/4 font-medium">
@@ -151,7 +151,7 @@ export function AppearanceCard() {
         )}
 
         {appearance.theme === "custom" && (
-          <div className="animate-rise flex flex-col gap-4 border border-input bg-background p-4">
+          <div className="animate-rise flex flex-col gap-4 rounded-xl border border-input bg-field p-4">
             <div className="flex flex-wrap items-center gap-3.5">
               <label className="relative size-12 flex-none cursor-pointer">
                 <input
@@ -162,7 +162,7 @@ export function AppearanceCard() {
                   className="peer absolute inset-0 size-full cursor-pointer opacity-0"
                 />
                 <span
-                  className="block size-12 ring-1 ring-border ring-offset-[3px] ring-offset-card transition-[transform,background-color] duration-[calc(320ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] peer-hover:scale-[1.08] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring"
+                  className="block size-12 rounded-lg ring-1 ring-border ring-offset-[3px] ring-offset-card transition-[transform,background-color] duration-[calc(320ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] peer-hover:scale-[1.08] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring"
                   style={{ background: appearance.customAccent }}
                 />
               </label>
@@ -186,7 +186,7 @@ export function AppearanceCard() {
                     aria-pressed={p.hex === accent}
                     onClick={() => update({ customAccent: p.hex })}
                     className={cn(
-                      "size-8 cursor-pointer  border-2 border-transparent transition-[transform,box-shadow] duration-[calc(300ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:scale-[1.15]",
+                      "size-8 cursor-pointer rounded-full border-2 border-transparent transition-[transform,box-shadow] duration-[calc(300ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:scale-[1.15]",
                       p.hex === accent &&
                         "ring-2 ring-foreground ring-offset-2 ring-offset-background",
                     )}
@@ -208,7 +208,7 @@ export function AppearanceCard() {
                 ]}
               />
               <span className="text-sm text-muted-foreground">
-                Your accent replaces the orange: buttons, links, edge print and the focus ring.
+                Your accent replaces the orange: buttons, links, the logo and the focus ring.
                 Reelkeeper adjusts it until every pair is easy to read.
               </span>
             </div>
@@ -217,7 +217,7 @@ export function AppearanceCard() {
               {(
                 [
                   ["Buttons", custom.primary],
-                  ["Links and edge print", custom.link],
+                  ["Links", custom.link],
                   ["Logo", custom.logo],
                 ] as const
               ).map(([name, hex], i) => (
@@ -244,7 +244,7 @@ export function AppearanceCard() {
                 {checks.map((c) => (
                   <li key={c.label}>
                     <Badge variant={c.pass ? "success" : "warning"} className="px-2.5 py-1">
-                      <span className="size-1.5 bg-current" aria-hidden="true" />
+                      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                       {c.label} {c.ratio.toFixed(1)}:1
                       <span className="sr-only">{c.pass ? " passes" : " falls short"}</span>
                     </Badge>
@@ -269,6 +269,33 @@ export function AppearanceCard() {
             </div>
           </div>
         )}
+
+        <div className="space-y-2">
+          <label htmlFor="background" className="text-sm font-medium">
+            Background
+          </label>
+          <select
+            id="background"
+            className={cn(controlClass, "block max-w-xs")}
+            aria-describedby="background-help"
+            disabled={resolved === "contrast"}
+            value={appearance.background}
+            onChange={(e) => update({ background: e.target.value as BackgroundId })}
+          >
+            {backgrounds.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+          <p id="background-help" className="text-sm text-muted-foreground">
+            {resolved === "contrast"
+              ? "High contrast keeps a plain black background."
+              : usesArtwork.has(appearance.background)
+                ? "Made from the posters and pictures in your library. A movie's or show's own page uses its own."
+                : "The picture behind the panels, on every page."}
+          </p>
+        </div>
 
         <div className="space-y-2">
           <span className="text-sm font-medium">Motion</span>

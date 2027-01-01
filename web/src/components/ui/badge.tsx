@@ -3,12 +3,12 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 font-mono text-[11px] leading-5 tracking-[0.08em] uppercase whitespace-nowrap",
+  "inline-flex items-center gap-1.5 rounded-sm bg-muted px-2 py-px text-[13px] leading-5 font-semibold whitespace-nowrap",
   {
     variants: {
       variant: {
         neutral: "text-muted-foreground",
-        info: "text-edge",
+        info: "text-downloading",
         success: "text-success",
         warning: "text-warning",
         error: "text-destructive",

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** A strip of frames that light up as it fills. value is 0-100. */
+/** A progress bar. value is 0-100. */
 export function Progress({
   value,
   className,
@@ -17,10 +17,10 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      className={cn("h-2.5 w-full overflow-hidden bg-muted", className)}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-muted", className)}
     >
       <div
-        className="h-full bg-downloading [mask:repeating-linear-gradient(90deg,#000_0_10px,transparent_10px_12px)]"
+        className="h-full rounded-full bg-linear-to-r from-[#4f8fd2] to-[#9ac8fa]"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>

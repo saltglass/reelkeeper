@@ -459,13 +459,12 @@ These mirror Radarr's options, but cleaner:
     own cards as edited and the other page's as saved
     (`NotificationParts.tsx`). Split 2026-10-20 (Dan).
   - System: Status, Tasks, Logs, Backups, Blocklist
-- **Branding:** the contact sheet (direction D, Dan 2026-11-04; see
-  docs/redesign-d.md): a warm dark sheet, black film strips with sprocket
-  holes, orange accent and edge print, a red grease pencil only for the
-  selected or focused item; Barlow, Barlow Condensed and DM Mono; square
-  corners, no gradients, glow or soft shadows. Colours come from theme
-  tokens, so a public release can be rebranded. Dark, Light (the same sheet
-  on cream paper) and High contrast.
+- **Branding:** glass (Dan 2027-01-01; see docs/redesign-glass.md): rounded,
+  outlined, see-through panels floating over a still background picture, with
+  an orange accent; Hanken Grotesk, sentence case. The projector beam is the
+  default background and seven others are a choice in Appearance. Nothing in
+  the background moves. Colours come from theme tokens, so a public release
+  can be rebranded. Dark, Light and High contrast (solid, no picture).
 - Usable on a phone.
 - Every list supports sorting, filtering and search. The library has poster
   and table views.

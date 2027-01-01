@@ -11,7 +11,7 @@
       // Apply the saved appearance before the first paint, so nothing flashes.
       // Keep in step with src/hooks/theme.ts: the theme ids, "system" (Reelkeeper
       // Dark unless the browser asks for light), "custom" (its base theme plus
-      // the colours saved with it), the retired themes and motion.
+      // the colours saved with it), the retired themes, the backgrounds and motion.
       try {
         const ids = { dark: 1, light: 1, contrast: 1 };
         const lightIds = { light: 1 };
@@ -28,6 +28,9 @@
         if (!ids[t]) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         root.dataset.theme = t;
         root.classList.toggle("dark", !lightIds[t]);
+        root.dataset.background = /^(artwork|amber|violet|wall|still|lights|reel)$/.test(a.background)
+          ? a.background
+          : "beam";
         root.dataset.motion = a.motion === "subtle" || a.motion === "off" ? a.motion : "lively";
       } catch {}
     </script>

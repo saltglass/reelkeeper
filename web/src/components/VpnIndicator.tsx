@@ -31,7 +31,7 @@ const states: Record<State, { label: string; dot: string; detail: string }> = {
 };
 
 /**
- * The built-in client's VPN at a glance, under the app's name. It only shows
+ * The built-in client's VPN at a glance, at the foot of the menu. It only shows
  * while the built-in client is the download client and has a VPN set up (the
  * Queue reports no state for other clients, and "unprotected" without a VPN).
  * It reads the Queue the sidebar already polls, so it adds no request of its
@@ -47,11 +47,11 @@ export function VpnIndicator({ className }: { className?: string }) {
       to="/settings/download-client"
       title={s.detail}
       className={cn(
-        "flex min-h-11 w-fit items-center gap-1.5 font-mono text-xs text-muted-foreground uppercase hover:text-foreground",
+        "flex min-h-8 w-fit items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground",
         className,
       )}
     >
-      <span className={cn("size-2 shrink-0", s.dot)} aria-hidden="true" />
+      <span className={cn("size-2 shrink-0 rounded-full", s.dot)} aria-hidden="true" />
       <span>{s.label}</span>
       <span className="sr-only">: {s.detail}</span>
     </Link>

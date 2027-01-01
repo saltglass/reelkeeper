@@ -68,9 +68,7 @@ export function StatusPage() {
         <Card className="animate-rise">
           <CardContent className="space-y-0">
             <div className="text-xs text-muted-foreground">Running for</div>
-            <div className="mt-1 font-mono text-3xl tabular-nums">
-              {formatDuration(data.uptimeSeconds)}
-            </div>
+            <div className="mt-1 text-3xl font-semibold">{formatDuration(data.uptimeSeconds)}</div>
             <div className="text-xs text-muted-foreground">
               Started {new Date(data.startedAt).toLocaleString()}
             </div>
@@ -78,21 +76,15 @@ export function StatusPage() {
         </Card>
         <Card className="animate-rise" style={{ animationDelay: "calc(80ms * var(--m))" }}>
           <CardContent className="flex items-center gap-5">
-            {/* Memory as a strip of frames that light up, like the Queue. */}
             <div
               role="img"
               aria-label={`${formatBytes(data.memory.heapBytes)} of ${formatBytes(data.memory.totalBytes)} in use`}
-              className="grid h-10 w-32 shrink-0 grid-cols-10 gap-0.5 bg-film p-1"
+              className="h-2.5 w-32 shrink-0 overflow-hidden rounded-full bg-muted"
             >
-              {Array.from({ length: 10 }, (_, i) => (
-                <span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: ten fixed frames
-                  key={i}
-                  className={
-                    i < Math.round(memShare * 10) ? "bg-frame-lit" : "bg-[var(--film-well)]"
-                  }
-                />
-              ))}
+              <div
+                className="h-full rounded-full bg-downloading"
+                style={{ width: `${Math.round(memShare * 100)}%` }}
+              />
             </div>
             <div>
               <div className="text-xs text-muted-foreground">Memory in use</div>
@@ -113,7 +105,7 @@ export function StatusPage() {
             {rows.map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="text-muted-foreground">{k}</dt>
-                <dd className="font-mono break-all tabular-nums">{v}</dd>
+                <dd className="break-all">{v}</dd>
               </div>
             ))}
           </dl>

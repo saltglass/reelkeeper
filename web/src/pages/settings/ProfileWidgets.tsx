@@ -25,7 +25,7 @@ function stable(v: unknown): string {
 }
 
 export const selectClass =
-  "w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
+  "w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
 
 /**
  * A row of mutually exclusive choices with an indicator that slides to the
@@ -50,11 +50,11 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="relative inline-grid max-w-full auto-cols-fr grid-flow-col self-start border bg-muted p-1 md:shrink-0"
+      className="relative inline-grid max-w-full auto-cols-fr grid-flow-col self-start rounded-lg border border-input bg-field p-1 md:shrink-0"
     >
       <span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-1 bg-card shadow-xs ring-1 ring-border transition-transform duration-[calc(420ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.35,.64,1)]"
+        className="absolute top-1 bottom-1 left-1 rounded-md bg-accent ring-1 ring-input transition-transform duration-[calc(420ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.35,.64,1)]"
         style={{
           width: `calc((100% - 8px) / ${options.length})`,
           transform: `translateX(${index * 100}%)`,

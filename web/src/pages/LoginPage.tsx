@@ -108,22 +108,8 @@ export function LoginPage() {
       <div className="animate-rise relative z-[1] w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <Logo className="size-14" />
-          <h1 className="font-condensed text-2xl font-semibold tracking-[0.03em] uppercase">
-            {setupMode ? (
-              <>
-                Welcome to{" "}
-                <span className="font-condensed text-[34px] font-semibold tracking-[0.04em] uppercase">
-                  Reelkeeper
-                </span>
-              </>
-            ) : (
-              <>
-                Sign in to{" "}
-                <span className="font-condensed text-[34px] font-semibold tracking-[0.04em] uppercase">
-                  Reelkeeper
-                </span>
-              </>
-            )}
+          <h1 className="text-[28px]/9 font-semibold">
+            {setupMode ? "Welcome to Reelkeeper" : "Sign in to Reelkeeper"}
           </h1>
           {setupMode && !restoring && (
             <p className="text-sm text-muted-foreground">
@@ -135,12 +121,7 @@ export function LoginPage() {
           )}
         </div>
 
-        {/* The form sits on a strip of film leader, sprockets down both sides. */}
-        <Card className="film-v border-0">
-          <p className="edge-print flex justify-between px-5 pt-4" aria-hidden="true">
-            <span>Reelkeeper 5063</span>
-            <span>Leader</span>
-          </p>
+        <Card>
           <CardContent>
             {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
             {stateError && (

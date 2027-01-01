@@ -67,22 +67,14 @@ export function MovieDetailPage() {
     <div className="space-y-6">
       <Link
         to="/movies"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-input bg-muted pr-4 pl-3 text-sm font-semibold hover:bg-accent"
       >
         <ArrowLeft className="size-4" /> Movies
       </Link>
 
-      <div className="film animate-rise relative overflow-hidden">
-        {m.backdropPath && (
-          <img
-            src={tmdbImage(m.backdropPath, "w1280")}
-            alt=""
-            className="absolute inset-0 size-full object-cover opacity-20"
-          />
-        )}
-        <div aria-hidden="true" className="absolute inset-0 bg-film/75" />
-        <div className="relative flex flex-col gap-5 px-2 py-3 sm:flex-row">
-          <div className="aspect-[2/3] w-36 shrink-0 overflow-hidden bg-muted sm:w-44">
+      <div className="glass animate-rise overflow-hidden">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:gap-7 sm:p-7">
+          <div className="poster w-32 shrink-0 self-start sm:w-52">
             {m.posterPath && (
               <DevelopImg
                 src={tmdbImage(m.posterPath, "w342")}
@@ -93,7 +85,7 @@ export function MovieDetailPage() {
           </div>
           <div className="min-w-0 space-y-3">
             <div>
-              <h1 className="font-condensed text-[44px]/none font-bold tracking-[0.02em] uppercase">
+              <h1 className="text-4xl font-semibold tracking-[-0.02em] sm:text-[44px]/[1.1]">
                 {m.title}
               </h1>
               {m.originalTitle && m.originalTitle !== m.title && (
@@ -101,7 +93,7 @@ export function MovieDetailPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">{facts.join(" · ")}</p>
-            {m.overview && <p className="max-w-prose text-sm leading-relaxed">{m.overview}</p>}
+            {m.overview && <p className="max-w-prose text-[15px] leading-relaxed">{m.overview}</p>}
             <ReleaseDates m={m} />
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button variant="outline" size="sm" asChild>
@@ -251,13 +243,8 @@ function VersionCard({
   });
 
   return (
-    // Each version is its own piece of film, with its state as edge print.
-    <Card className="film animate-rise border-0">
+    <Card className="animate-rise">
       <CardHeader className="flex flex-row flex-wrap items-center gap-3">
-        <p className="edge-print basis-full">
-          {v.profileName} ▸ {qualityLabel(v) || "No quality yet"} ▸{" "}
-          {v.mediaFiles.length > 0 ? "On disk" : "Not on disk yet"}
-        </p>
         <CardTitle className="mr-auto">
           {v.profileName}
           {qualityLabel(v) && (
@@ -354,7 +341,7 @@ function FileRow({ f }: { f: MediaFile }) {
   ].filter(Boolean);
 
   return (
-    <li className="space-y-2 rounded-lg border bg-background p-3.5">
+    <li className="space-y-2 rounded-lg border bg-field p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 text-sm font-medium break-all">
           {f.path.split("/").pop()}

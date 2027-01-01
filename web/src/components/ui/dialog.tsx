@@ -14,16 +14,16 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 space-y-4 border border-input bg-background p-5",
+          "glass-pop fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 space-y-4 p-5",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute top-2 right-2 grid size-11 place-items-center opacity-80 hover:opacity-100">
+        <DialogPrimitive.Close className="absolute top-2 right-2 grid size-11 place-items-center rounded-lg opacity-80 hover:bg-muted hover:opacity-100">
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -37,10 +37,7 @@ export function DialogTitle({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
-    <DialogPrimitive.Title
-      className={cn("font-condensed text-2xl/8 font-bold tracking-[0.03em] uppercase", className)}
-      {...props}
-    />
+    <DialogPrimitive.Title className={cn("pr-8 text-xl/7 font-semibold", className)} {...props} />
   );
 }
 

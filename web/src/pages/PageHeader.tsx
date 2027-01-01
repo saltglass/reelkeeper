@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-/** A page's title and one-line description, with optional buttons on the right. */
+/**
+ * A page's title and one-line description, with optional buttons on the
+ * right. The title shares its line with the shell's Jump to and account menu.
+ */
 export function PageHeader({
   title,
   description,
@@ -11,16 +14,18 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end gap-4">
-      <div className="min-w-0 flex-[1_1_320px]">
-        <h1 className="font-condensed text-[40px]/none font-bold tracking-[0.03em] uppercase">
-          {title}
-        </h1>
-        {description && (
-          <p className="mt-1 max-w-[44rem] text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    <div className="mb-5">
+      <h1 className="flex min-h-11 items-center text-[28px]/8 font-semibold tracking-[-0.02em] lg:text-[34px]/10">
+        {title}
+      </h1>
+      {(description || actions) && (
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-[44rem] min-w-0 flex-[1_1_320px] text-[15px] text-foreground/90">
+            {description}
+          </p>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </div>
+      )}
     </div>
   );
 }

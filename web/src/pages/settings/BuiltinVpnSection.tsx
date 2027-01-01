@@ -280,7 +280,7 @@ export function BuiltinVpnSection({
                 autoComplete="off"
                 rows={8}
                 placeholder={"[Interface]\nPrivateKey = …\nAddress = …\n\n[Peer]\n…"}
-                className="w-full rounded-md border border-input bg-card p-2 font-mono text-xs"
+                className="w-full rounded-md border border-input bg-field p-2 font-mono text-xs"
               />
               <Button
                 type="button"

@@ -1,6 +1,6 @@
 /**
  * Colour maths for the Custom theme: from one accent colour, work out the
- * accent parts of a theme (buttons, links, focus ring, edge print) that still meet
+ * accent parts of a theme (buttons, links, focus ring, logo) that still meet
  * the contrast rules of the built-in themes (4.5:1 for text, 3:1 for the
  * focus ring). Ported from a design prototype.
  */
@@ -88,28 +88,27 @@ function fitContrast(
 
 /** The theme variables the Custom theme sets, by their CSS names in index.css. */
 export type ThemeVars = Record<
-  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "edge" | "logo",
+  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "logo",
   string
 >;
 
-/** The grounds of the two bases (index.css): the sheet, and the darkest or
- * lightest fill text sits on (the current menu item). */
+/** The grounds of the two bases, as solid colours: a panel with the default
+ * background behind it, and the current menu item on that panel. */
 const bases = {
-  dark: { background: "#1b1a19", accent: "#2a2927" },
-  light: { background: "#efebe3", accent: "#e0dbd0" },
+  dark: { background: "#2b2826", accent: "#454240" },
+  light: { background: "#efebe4", accent: "#ddd6cb" },
 } as const;
 
 /**
- * The Custom theme: the contact sheet with your accent in place of the
- * orange. Only the accent changes (buttons, links, the focus ring, edge print
- * and the logo); the sheet and the film stay as they are.
+ * The Custom theme: Dark or Light with your accent in place of the orange.
+ * Only the accent changes (buttons, links, the focus ring and the logo).
  */
 export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeVars {
   const [h, s0, l0] = hexToHsl(accent);
   const s = Math.max(45, s0);
   const dark = base === "dark";
   const ground = bases[base];
-  // Text in the accent colour must read on the sheet and on the menu fill.
+  // Text in the accent colour must read on a panel and on the menu fill.
   const link = dark
     ? fitContrast(h, Math.min(s, 95), 68, ground.accent, 4.5, 2)
     : fitContrast(h, Math.min(s, 85), 38, ground.accent, 4.5, -2);
@@ -135,7 +134,6 @@ export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeV
     ring: link,
     link,
     "accent-foreground": link,
-    edge: link,
     logo: dark ? primary : link,
   };
 }

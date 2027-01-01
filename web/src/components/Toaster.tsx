@@ -9,20 +9,20 @@ export function Toaster() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed right-4 bottom-24 left-4 z-[60] flex flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:left-auto"
+      className="pointer-events-none fixed right-4 bottom-[calc(1rem+var(--dock))] left-4 z-[60] flex flex-col items-end gap-2 sm:right-6 sm:left-auto"
     >
       {toasts.map((t) => (
         <div
           key={t.id}
           className={cn(
-            "pointer-events-auto flex max-w-[380px] items-center gap-2.5 border border-input bg-film py-3 pr-4 pl-3 text-sm text-film-foreground shadow-lg",
+            "pointer-events-auto glass-pop flex max-w-[380px] items-center gap-2.5 rounded-xl py-3 pr-4 pl-3 text-sm",
             t.leaving ? "animate-toast-out" : "animate-toast-in",
           )}
         >
           <span
             className={cn(
               "grid size-7 flex-none place-items-center",
-              t.kind === "problem" ? "text-edge-film" : "text-film-foreground",
+              t.kind === "problem" ? "text-warning" : "text-success",
             )}
           >
             {t.kind === "problem" ? (

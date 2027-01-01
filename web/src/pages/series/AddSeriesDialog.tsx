@@ -189,7 +189,7 @@ function AddForm({
       >
         <select
           id="add-profile"
-          className="w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+          className="w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
           value={profileId}
           onChange={(e) => {
             setProfileId(Number(e.target.value));
@@ -208,7 +208,7 @@ function AddForm({
       <Field id="add-root" label="Media folder" error={err?.fields.rootFolderId}>
         <select
           id="add-root"
-          className="w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+          className="w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
           value={rootId}
           onChange={(e) => setRootId(Number(e.target.value))}
         >

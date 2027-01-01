@@ -83,18 +83,17 @@ describe("series page", () => {
     expect(screen.getByTitle(/Reelkeeper isn't sure which episode/)).toBeInTheDocument();
   });
 
-  it("puts titles under the episode progress, or hides them when turned off", async () => {
+  it("puts titles under the posters, or hides them when turned off", async () => {
     const { unmount } = open();
     const poster = await screen.findByRole("link", { name: /^Andor \(2022\)/ });
     expect(within(poster).queryByText("Andor")).not.toBeInTheDocument();
-    // Below the progress line and above the version labels.
+    // Under the poster, above the progress line.
     const caption = screen.getByText("Andor");
     const progress = screen.getByText("12 of 12 episodes");
-    const label = await screen.findByTitle("1 file(s) missing");
+    expect(poster.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      progress.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING,
+      caption.compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(caption.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     unmount();
 
     open([], undefined, { posterTitles: false });
@@ -109,7 +108,7 @@ describe("series page", () => {
     const names = within(nav)
       .getAllByRole("link")
       // Without the counts beside some of them ("Series 3").
-      .map((l) => l.textContent?.replace(/^▸/, "").replace(/\d+$/, ""));
+      .map((l) => l.textContent?.replace(/\d+$/, ""));
     expect(names.indexOf("Series")).toBe(names.indexOf("Movies") + 1);
   });
 

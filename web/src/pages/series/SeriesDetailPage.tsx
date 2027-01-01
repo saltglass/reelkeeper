@@ -98,22 +98,14 @@ export function SeriesDetailPage() {
     <div className="space-y-6">
       <Link
         to="/series"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-input bg-muted pr-4 pl-3 text-sm font-semibold hover:bg-accent"
       >
         <ArrowLeft className="size-4" /> Series
       </Link>
 
-      <div className="film animate-rise relative overflow-hidden">
-        {s.backdropPath && (
-          <img
-            src={tmdbImage(s.backdropPath, "w1280")}
-            alt=""
-            className="absolute inset-0 size-full object-cover opacity-20"
-          />
-        )}
-        <div aria-hidden="true" className="absolute inset-0 bg-film/75" />
-        <div className="relative flex flex-col gap-5 px-2 py-3 sm:flex-row">
-          <div className="aspect-[2/3] w-36 shrink-0 overflow-hidden bg-muted sm:w-44">
+      <div className="glass animate-rise overflow-hidden">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:gap-7 sm:p-7">
+          <div className="poster w-32 shrink-0 self-start sm:w-52">
             {s.posterPath && (
               <DevelopImg
                 src={tmdbImage(s.posterPath, "w342")}
@@ -124,7 +116,7 @@ export function SeriesDetailPage() {
           </div>
           <div className="min-w-0 space-y-3">
             <div>
-              <h1 className="font-condensed text-[44px]/none font-bold tracking-[0.02em] uppercase">
+              <h1 className="text-4xl font-semibold tracking-[-0.02em] sm:text-[44px]/[1.1]">
                 {s.title}
               </h1>
               {s.originalTitle && s.originalTitle !== s.title && (
@@ -132,7 +124,7 @@ export function SeriesDetailPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">{facts.join(" · ")}</p>
-            {s.overview && <p className="max-w-prose text-sm leading-relaxed">{s.overview}</p>}
+            {s.overview && <p className="max-w-prose text-[15px] leading-relaxed">{s.overview}</p>}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button variant="outline" size="sm" asChild>
                 <a
@@ -178,10 +170,9 @@ export function SeriesDetailPage() {
         </div>
       </div>
 
-      {s.versions.map((v, i) => (
+      {s.versions.map((v) => (
         <VersionCard
           key={v.id}
-          index={i}
           seriesId={s.id}
           seriesTitle={s.title}
           version={v}
@@ -225,7 +216,7 @@ export function SeriesDetailPage() {
         </Card>
       )}
 
-      <div className="animate-rise flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 shadow-xs">
+      <div className="glass animate-rise flex flex-wrap items-center gap-3 rounded-xl p-3.5">
         <ListOrdered className="size-4 text-muted-foreground" />
         <p className="mr-auto text-sm">
           <span className="text-muted-foreground">Episode order: </span>
@@ -253,14 +244,12 @@ export function SeriesDetailPage() {
 }
 
 function VersionCard({
-  index,
   seriesId,
   seriesTitle,
   version: v,
   airedEpisodes,
   onlyVersion,
 }: {
-  index: number;
   seriesId: number;
   seriesTitle: string;
   version: VersionDetail;
@@ -331,12 +320,8 @@ function VersionCard({
   });
 
   return (
-    // Each version is its own piece of film, with its number as edge print.
-    <Card className="film border-0">
+    <Card>
       <CardHeader className="flex flex-row flex-wrap items-center gap-3">
-        <p className="edge-print basis-full">
-          Version {index + 1} ▸ {v.profileName}
-        </p>
         <CardTitle className="mr-auto">
           {v.profileName}
           {qualityLabel(v) && (
@@ -598,7 +583,7 @@ function SeasonSection({
   const have = episodes.filter((e) => hasPresentFile(e, files)).length;
   const Icon = open ? ChevronDown : ChevronRight;
   return (
-    <div className="overflow-hidden rounded-lg border bg-card shadow-xs">
+    <div className="glass glass-long overflow-hidden rounded-xl">
       <div className="flex items-center transition-colors hover:bg-muted/50">
         <button
           type="button"
@@ -610,7 +595,7 @@ function SeasonSection({
           <span className="mr-auto font-medium">{title}</span>
           <span
             className={cn(
-              " border px-2.5 py-0.5 text-xs tabular-nums",
+              "rounded-full border px-2.5 py-0.5 text-[13px]",
               !hideProgress && have > 0 && have >= aired.length && aired.length > 0
                 ? "border-success/40 bg-success/10 text-success"
                 : "text-muted-foreground",
@@ -659,15 +644,14 @@ function EpisodeList({
   };
 }) {
   return (
-    // Episodes run down a vertical strip of film, each code printed on its edge.
-    <ul className="film-v divide-y">
+    <ul className="divide-y">
       {episodes.map((e) => {
         const present = hasPresentFile(e, files);
         const st = monitoring?.states.get(e.id);
         return (
           <li key={e.id} className="space-y-1.5 px-3 py-2.5 transition-colors hover:bg-muted/40">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <span className="edge-print text-xs">{codeOf(e)}</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">{codeOf(e)}</span>
               <span className={cn("min-w-0 flex-1 text-sm font-medium", !present && "font-normal")}>
                 {e.title || "Untitled"}
               </span>
@@ -852,7 +836,7 @@ function Advanced({ series: s }: { series: SeriesDetail }) {
         {open ? "Hide advanced" : "Show advanced"}
       </Button>
       {open && (
-        <div className="animate-rise mt-2 space-y-3 rounded-lg border bg-card p-4 shadow-xs">
+        <div className="animate-rise mt-2 space-y-3 rounded-lg border bg-field p-4">
           {save.error && <Alert variant="error">{save.error.message}</Alert>}
           <Field
             id="series-type"
@@ -861,7 +845,7 @@ function Advanced({ series: s }: { series: SeriesDetail }) {
           >
             <select
               id="series-type"
-              className="w-full max-w-xs min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
+              className="w-full max-w-xs min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none"
               value={s.seriesType}
               disabled={save.isPending}
               onChange={(e) => save.mutate(e.target.value as "standard" | "daily")}

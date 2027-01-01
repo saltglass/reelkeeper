@@ -2,8 +2,8 @@ import { type ComponentProps, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * An image that develops: it stays clear until its picture has arrived, then
- * fades up (index.css, `.develop`), like a print in the tray. Without it a
+ * An image that stays clear until its picture has arrived, then fades up
+ * (index.css, `.develop`). Without it a
  * poster pops in after its frame has already faded in, which reads as a
  * flicker rather than a fade. The fade follows Settings → Appearance →
  * Motion; with Motion off the picture simply appears.

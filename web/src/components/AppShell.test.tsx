@@ -59,7 +59,7 @@ describe("navigation", () => {
     await screen.findAllByRole("link", { name: "Indexers" });
     const labels = screen
       .getAllByRole("link")
-      .map((l) => l.textContent?.replace("▸", ""))
+      .map((l) => l.textContent)
       .filter((t) =>
         ["Media folders", "Quality profiles", "Indexers", "General"].includes(t ?? ""),
       );
@@ -80,7 +80,7 @@ describe("sidebar", () => {
     const settings = screen
       .getAllByRole("link")
       .find((l) => l.getAttribute("href") === "/settings/media");
-    expect(settings?.textContent).toBe("▸Settings");
+    expect(settings?.textContent).toBe("Settings");
     expect(screen.queryByRole("link", { name: "Indexers" })).not.toBeInTheDocument();
   });
 });
