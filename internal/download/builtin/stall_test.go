@@ -169,7 +169,7 @@ func TestSlowOrPeerlessDownloadsAreLeftAlone(t *testing.T) {
 		c.DownloadLimitKBs = 64
 	}})
 	hash, _ := e.Add(AddRequest{Torrent: c.torrent, Category: cat})
-	alone, _ := e.Add(AddRequest{Torrent: lonely.torrent})
+	alone, _ := e.Add(AddRequest{Torrent: lonely.torrent, Category: cat})
 	feed(t, e, hash, s)
 	waitFor(t, e, hash, "data arriving", 15*time.Second, func(s Status) bool { return s.Have > 0 })
 	// Five seconds at 64 KiB/s: data on nearly every beat.
