@@ -401,6 +401,18 @@ func (s *side) throttle(hash string, bytesPerSecond int) {
 		if err != nil || status != 200 {
 			s.w.t.Fatalf("limit: %v %d %s", err, status, b)
 		}
+		// 5.3 now and then lets a new torrent past its own limit (a 12 second
+		// download was done in 3), so the whole client is limited too.
+		whole := func(ctx context.Context, n int) {
+			b, status, err := s.w.q.do(ctx, "POST", "/api/v2/transfer/setDownloadLimit", form(url.Values{"limit": {fmt.Sprint(n)}}))
+			if err != nil || status != 200 {
+				s.w.t.Errorf("limit for the client: %v %d %s", err, status, b)
+			}
+		}
+		whole(ctx, bytesPerSecond)
+		if bytesPerSecond > 0 {
+			s.w.t.Cleanup(func() { whole(context.Background(), 0) })
+		}
 		return
 	}
 	if s.typ == settings.ClientDeluge {
