@@ -199,7 +199,7 @@ does the same job, and uses the fact that everything lives together:
 | **Quality profiles** as plain choices | **Light theme** |
 
 The library in these screenshots is a demo: real titles, posters and details
-from TMDB, placeholder files, and downloads from a made-up Usenet server.
+from TMDB, with made-up files, downloads and air dates.
 
 ## Getting started
 

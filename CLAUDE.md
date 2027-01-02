@@ -439,9 +439,10 @@ These mirror Radarr's options, but cleaner:
 - Recovery only: `REELKEEPER_RESET_AUTH=true` turns password sign-in back on at
   startup (same as part of `reelkeeper reset-auth`, without changing passwords).
 - Everything else lives in the DB and is edited in the UI.
-- `GET /ping` is unauthenticated and makes no external calls, for
-  healthchecks. Container images have no curl, so they use
-  `reelkeeper healthcheck`.
+- `GET /ping` is unauthenticated and makes no external calls: is the web
+  server up. `GET /health` is the same, but 503 once the built-in client is
+  stuck. Container images have no curl, so their healthcheck is
+  `reelkeeper healthcheck`, which asks `/health`.
 
 ### UI
 - **Navigation:**
@@ -726,3 +727,7 @@ previous one is half-done.
     sealed password in the same `usenetClient` setting (no migration), the
     client in `download/nzbget.go`, a SABnzbd / NZBGet choice on the Usenet
     card, and end-to-end tests against the dev NZBGet.
+- **2.1.0** (2027-01): the glass look (docs/redesign-glass.md), adding titles
+  by hand removed, and the built-in client's stall safeguard, VPN port fix
+  and `/health`. Adding was removed in a minor version on purpose (Dan,
+  2027-01-02); the release notes say so at the top.
