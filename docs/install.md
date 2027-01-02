@@ -441,8 +441,10 @@ The commands are `serve` (the default), `migrate`, `reset-auth`,
 `healthcheck`, `probe` and `version`.
 
 The health check is built into the image. It runs
-`/reelkeeper healthcheck`, which asks Reelkeeper's own `/ping` page whether it
-is alive and exits with a failure if not. If you want to write it yourself in
+`/reelkeeper healthcheck`, which asks Reelkeeper's own `/health` page whether
+it is alive and exits with a failure if not. It also fails when the built-in
+download client has stopped answering for a minute, which restarting
+Reelkeeper fixes. If you want to write it yourself in
 Compose:
 
 ```yaml
@@ -454,7 +456,8 @@ Compose:
       start_period: 20s
 ```
 
-`/ping` needs no sign-in and never contacts any other service.
+`/ping` only says the web server is up. Neither page needs a sign-in or
+contacts any other service.
 
 ## Reverse proxy and HTTPS
 

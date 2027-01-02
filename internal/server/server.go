@@ -3,7 +3,8 @@
 //
 // Layout below the URL base:
 //
-//	/ping      healthcheck (also at the root, whatever the URL base)
+//	/ping      is the web server up (also at the root, whatever the URL base)
+//	/health    is the built-in download client answering too (the same)
 //	/api/v1/…  native API (internal/api)
 //	/…         the web UI (single-page app)
 package server
@@ -36,6 +37,10 @@ type Options struct {
 	// (auth.Service.ClientAddr, which honours trusted proxies). Optional;
 	// without it the connection's address is logged.
 	ClientAddr func(*http.Request) string
+	// Stuck reports whether the built-in download client has stopped
+	// answering, and for how long (download.BuiltinHost.Stuck), for /health.
+	// Optional; without it /health says what /ping does.
+	Stuck func() (time.Duration, bool)
 }
 
 // APIPrefix is where the native API is mounted below the URL base.
@@ -45,13 +50,14 @@ const APIPrefix = "/api/v1"
 func New(opts Options) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
-	r.Use(requestLogger(opts.Logger, opts.URLBase+"/ping", opts.ClientAddr))
+	r.Use(requestLogger(opts.Logger, opts.URLBase, opts.ClientAddr))
 	r.Use(securityHeaders)
 
-	// /ping is always served at the root as well as under the URL base, so
-	// `reelkeeper healthcheck` and container healthchecks work however the URL base
-	// is set.
+	// /ping and /health are always served at the root as well as under the URL
+	// base, so `reelkeeper healthcheck` and container healthchecks work however
+	// the URL base is set.
 	r.Get("/ping", ping)
+	r.Get("/health", health(opts.Stuck))
 
 	app := chi.NewRouter()
 	if opts.Identify != nil {
@@ -59,6 +65,7 @@ func New(opts Options) http.Handler {
 	}
 	if opts.URLBase != "" {
 		app.Get("/ping", ping)
+		app.Get("/health", health(opts.Stuck))
 	}
 	if opts.API != nil {
 		app.Mount(APIPrefix, opts.API)
@@ -90,6 +97,24 @@ func ping(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write([]byte(`{"status":"OK"}`))
 }
 
+// health is unauthenticated too, and answers 503 once the built-in download
+// client has stopped answering, which /ping can't notice. It says nothing about
+// torrents, the VPN or disks: only what restarting Reelkeeper would fix.
+func health(stuck func() (time.Duration, bool)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if stuck != nil {
+			if _, is := stuck(); is {
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("Cache-Control", "no-store")
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = w.Write([]byte(`{"status":"the built-in download client has stopped answering"}`))
+				return
+			}
+		}
+		ping(w, r)
+	}
+}
+
 // securityHeaders sets browser protections on every response.
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -101,9 +126,10 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-// requestLogger logs one line per request. Healthcheck pings are logged at
+// requestLogger logs one line per request. Healthchecks are logged at
 // debug level so they don't flood the log.
-func requestLogger(logger *slog.Logger, basePing string, clientAddr func(*http.Request) string) func(http.Handler) http.Handler {
+func requestLogger(logger *slog.Logger, urlBase string, clientAddr func(*http.Request) string) func(http.Handler) http.Handler {
+	checks := map[string]bool{"/ping": true, "/health": true, urlBase + "/ping": true, urlBase + "/health": true}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
@@ -111,7 +137,7 @@ func requestLogger(logger *slog.Logger, basePing string, clientAddr func(*http.R
 			next.ServeHTTP(ww, r)
 
 			level := slog.LevelInfo
-			if r.URL.Path == "/ping" || r.URL.Path == basePing {
+			if checks[r.URL.Path] {
 				level = slog.LevelDebug
 			}
 			client := r.RemoteAddr

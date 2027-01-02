@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/anacrolix/torrent/tracker"
 )
@@ -101,11 +102,55 @@ func (l *trackerLog) forget(hash string) {
 	delete(l.seeders, hash)
 }
 
-// capture is the log handler given to anacrolix. It picks the "announced"
-// lines out for the trackerLog, and passes warnings on at debug level (the
+// askedLog notes which torrents one anacrolix client has started asking a
+// tracker about (by info hash). Each client gets its own, so a dropped
+// client's last "stopped" announces don't count for the next one.
+type askedLog struct {
+	mu    sync.Mutex
+	asked map[string]bool
+}
+
+func (l *askedLog) note(hash string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.asked == nil {
+		l.asked = map[string]bool{}
+	}
+	l.asked[hash] = true
+}
+
+func (l *askedLog) has(hash string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.asked[hash]
+}
+
+// firstAnnounceWithin is how long the client may take to ask a running
+// torrent's trackers for the first time before it is told to.
+const firstAnnounceWithin = 5 * time.Second
+
+// wakeTrackers makes sure a running torrent's trackers are asked at all.
+// anacrolix (1.66.2) can lose the wake-up of its announce timer when a torrent
+// is added just as the timer's function returns, which is what happens right
+// after a client is made: every announce then waits, overdue, until something
+// else moves the timer. With few torrents nothing does, so a download never
+// learns of a peer and a seed is never heard of by its tracker. Reannounce
+// moves the timer. It asks once at most: the client forgets the request when
+// the announce is made, and this isn't called again after that.
+func (e *Engine) wakeTrackers(en *entry, now time.Time) {
+	if len(en.rec.Trackers) == 0 || now.Sub(latest(en.started, en.wokeTrackers)) < firstAnnounceWithin || e.asked.has(en.rec.Hash) {
+		return
+	}
+	en.wokeTrackers = now
+	en.t.Reannounce()
+}
+
+// capture is the log handler given to anacrolix. It notes which torrents it
+// asks trackers about, picks the "announced" lines out for the trackerLog, and passes warnings on at debug level (the
 // library is chatty and most of it is normal peer-to-peer weather).
 type capture struct {
 	trk   *trackerLog
+	asked *askedLog
 	out   *slog.Logger
 	attrs []slog.Attr
 }
@@ -113,7 +158,7 @@ type capture struct {
 func (c *capture) Enabled(context.Context, slog.Level) bool { return true }
 
 func (c *capture) Handle(ctx context.Context, r slog.Record) error {
-	if r.Message == "announced" {
+	if r.Message == "announcing" || r.Message == "announced" {
 		var hash, url string
 		var resp *tracker.AnnounceResponse
 		var err error
@@ -141,7 +186,10 @@ func (c *capture) Handle(ctx context.Context, r slog.Record) error {
 			visit(a)
 		}
 		r.Attrs(visit)
-		if hash != "" && url != "" {
+		if hash != "" {
+			c.asked.note(hash)
+		}
+		if r.Message == "announced" && hash != "" && url != "" {
 			c.trk.record(hash, url, resp, err)
 		}
 		return nil

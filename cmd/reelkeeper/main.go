@@ -5,7 +5,7 @@
 //	reelkeeper migrate status  list migrations and whether each has run
 //	reelkeeper reset-auth   turn password sign-in back on and print a new password
 //	reelkeeper probe FILE   show what a video file's name claims and what it contains
-//	reelkeeper healthcheck  exit 0 if the local server answers /ping, 1 otherwise
+//	reelkeeper healthcheck  exit 0 if the local server and its built-in download client answer, 1 otherwise
 //	reelkeeper version      print the version
 package main
 
@@ -61,7 +61,8 @@ Commands:
   reset-auth      Locked out? Turns password sign-in back on, gives the first
                   account a new random password (printed once), ends all sessions
   probe FILE...   Show what a video file's name claims and what it contains
-  healthcheck     Exit 0 if the local server answers /ping, 1 otherwise
+  healthcheck     Exit 0 if the local server (and the built-in download
+                  client, when it is in use) answers, 1 otherwise
   version         Print the version
 
 Bootstrap settings come from environment variables:
@@ -260,6 +261,7 @@ func serve(stderr io.Writer) int {
 			Compat:     http.StripPrefix(cfg.URLBase+"/compat", compatHandler),
 			UI:         ui.Handler(cfg.URLBase),
 			ClientAddr: app.auth.ClientAddr,
+			Stuck:      app.builtin.Stuck,
 		}),
 		ReadHeaderTimeout: 10 * time.Second,
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
@@ -592,7 +594,7 @@ func healthcheck(stderr io.Writer) int {
 	if !ok {
 		return 1
 	}
-	url := "http://" + net.JoinHostPort("127.0.0.1", strconv.Itoa(cfg.Port)) + "/ping"
+	url := "http://" + net.JoinHostPort("127.0.0.1", strconv.Itoa(cfg.Port)) + "/health"
 	if err := checkPing(url, 5*time.Second); err != nil {
 		_, _ = fmt.Fprintf(stderr, "unhealthy: %v\n", err)
 		return 1

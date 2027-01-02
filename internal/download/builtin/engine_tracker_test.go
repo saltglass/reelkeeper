@@ -242,3 +242,29 @@ func TestHoldAndReleaseStillGetsTrackerPeers(t *testing.T) {
 	waitFor(t, e, hash, "finishing after the hold", 60*time.Second, func(s Status) bool { return s.Progress >= 1 })
 	sameFiles(t, cfg.Folder, c)
 }
+
+// A torrent whose trackers the client hasn't asked (it can lose the wake-up
+// of its announce timer, see wakeTrackers) is asked for; one it has asked is
+// left to the tracker's interval. Forgetting what was asked acts out the
+// first, as the lost wake-up itself is too rare to wait for.
+func TestTrackersThatWereNeverAskedAreAsked(t *testing.T) {
+	tr := startTracker(t)
+	c := trackerContent(t, tr, "Never.Asked.2021", 200<<10)
+	tr.set(c.hash, "")
+	e, _ := openEngine(t, &loopbackNet{}, engineOpts{})
+	hash, _ := e.Add(AddRequest{Torrent: c.torrent, Category: cat})
+	eventuallyWithin(t, 20*time.Second, "the first announce", func() bool { return tr.called(c.hash) == 1 })
+	time.Sleep(firstAnnounceWithin + 2*time.Second)
+	if n := tr.called(c.hash); n != 1 {
+		t.Fatalf("the tracker was asked %d times, want once: it has an interval", n)
+	}
+	e.mu.Lock()
+	if !e.asked.has(hash) {
+		t.Error("the announce wasn't noted")
+	}
+	e.asked.mu.Lock()
+	e.asked.asked = nil
+	e.asked.mu.Unlock()
+	e.mu.Unlock()
+	eventuallyWithin(t, 10*time.Second, "the tracker to be asked", func() bool { return tr.called(c.hash) == 2 })
+}

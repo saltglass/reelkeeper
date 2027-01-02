@@ -47,6 +47,9 @@ type BuiltinHost struct {
 	// notifyAfter is how long the VPN is down before anybody is told.
 	notifyAfter time.Duration
 
+	// health notices an engine that has stopped answering (Stuck).
+	health health
+
 	mu  sync.Mutex
 	eng *builtin.Engine
 	// cfg is what the engine was started with.

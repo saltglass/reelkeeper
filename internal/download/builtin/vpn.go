@@ -155,6 +155,7 @@ type VPNNetwork struct {
 	nudgedAt  time.Time
 	endpoint  string // ip:port set on the peer; empty until it is known
 	live      map[io.Closer]struct{}
+	ports     map[netip.AddrPort]*portListener // see Listen
 	onChange  []func()
 	closed    bool
 	resolveAt time.Time
@@ -200,6 +201,7 @@ func NewVPN(cfg *WireGuardConfig, opts VPNOptions) (*VPNNetwork, error) {
 		opts: opts, logger: opts.Logger.With("component", "vpn"), tnet: tnet,
 		endpointHost: cfg.EndpointHost, endpointPort: cfg.EndpointPort,
 		stop: make(chan struct{}), done: make(chan struct{}), live: map[io.Closer]struct{}{},
+		ports:  map[netip.AddrPort]*portListener{},
 		keyHex: hex.EncodeToString(cfg.PublicKey[:]),
 	}
 	v.local = pickLocal(addrs)
@@ -622,6 +624,10 @@ func (v *VPNNetwork) Close() error {
 	}
 	v.closed = true
 	toClose := v.takeLiveLocked()
+	for _, p := range v.ports {
+		toClose = append(toClose, p.l)
+	}
+	v.ports = map[netip.AddrPort]*portListener{}
 	close(v.stop)
 	v.mu.Unlock()
 	for _, c := range toClose {
@@ -699,6 +705,12 @@ func (v *VPNNetwork) Probe(ctx context.Context, network, addr string) (net.Conn,
 // provider forwards a port to this one, which is why asking for port 0 (the
 // provider forwards nothing) gets no listener at all, only a stand-in that
 // never accepts.
+//
+// The tunnel listens on each port once, for as long as it lives, and what
+// this returns is a handle on it. gVisor keeps a port in use for about a
+// minute after its listener closes if a peer was connected to it, so a client
+// made anew (engine.resume) couldn't listen again, and no torrent ran until
+// it could.
 func (v *VPNNetwork) Listen(_ context.Context, network, addr string) (net.Listener, error) {
 	if !v.Usable() {
 		return nil, ErrVPNDown
@@ -710,11 +722,22 @@ func (v *VPNNetwork) Listen(_ context.Context, network, addr string) (net.Listen
 	if ap.Port() == 0 {
 		return &idleListener{addr: &net.TCPAddr{IP: ap.Addr().AsSlice()}, closed: make(chan struct{})}, nil
 	}
-	l, err := v.tnet.ListenTCPAddrPort(ap)
-	if err != nil {
-		return nil, err
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.closed {
+		return nil, ErrVPNDown
 	}
-	return &vpnListener{Listener: l, v: v}, nil
+	p := v.ports[ap]
+	if p == nil {
+		l, err := v.tnet.ListenTCPAddrPort(ap)
+		if err != nil {
+			return nil, err
+		}
+		p = &portListener{l: l, v: v}
+		v.ports[ap] = p
+		go p.serve()
+	}
+	return p.handle()
 }
 
 // ListenPacket implements Network: the UDP socket uTP, the DHT and UDP
@@ -803,27 +826,89 @@ func (c *vpnConn) Close() error {
 	return c.Conn.Close()
 }
 
-// vpnListener closes connections that arrive while the tunnel isn't up.
+// portListener is the tunnel's one listener on a port (see Listen). It
+// passes each connection to the handle in use, and closes those that arrive
+// while the tunnel isn't up or no handle is open.
+type portListener struct {
+	l   net.Listener
+	v   *VPNNetwork
+	mu  sync.Mutex
+	cur *vpnListener // the open handle, or nil
+}
+
+// handle opens a handle on the port; one at a time, as with a real socket.
+func (p *portListener) handle() (*vpnListener, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.cur != nil {
+		return nil, fmt.Errorf("listen tcp %s: port is in use", p.l.Addr())
+	}
+	p.cur = &vpnListener{p: p, conns: make(chan net.Conn), closed: make(chan struct{})}
+	return p.cur, nil
+}
+
+func (p *portListener) serve() {
+	for {
+		c, err := p.l.Accept()
+		if err != nil { // the tunnel was closed
+			p.mu.Lock()
+			h := p.cur
+			p.mu.Unlock()
+			if h != nil {
+				_ = h.Close()
+			}
+			return
+		}
+		p.mu.Lock()
+		h := p.cur
+		p.mu.Unlock()
+		if h == nil || !p.v.Usable() {
+			_ = c.Close()
+			continue
+		}
+		select {
+		case h.conns <- c:
+		case <-h.closed:
+			_ = c.Close()
+		}
+	}
+}
+
+// vpnListener is a handle on a tunnel port (see Listen). Closing it closes
+// only the handle; the port stays open for the next one.
 type vpnListener struct {
-	net.Listener
-	v *VPNNetwork
+	p      *portListener
+	conns  chan net.Conn
+	closed chan struct{}
+	once   sync.Once
 }
 
 func (l *vpnListener) Accept() (net.Conn, error) {
 	for {
-		c, err := l.Listener.Accept()
-		if err != nil {
-			return nil, err
-		}
-		if !l.v.Usable() {
-			_ = c.Close()
-			continue
-		}
-		if w, ok := l.v.wrapConn(c); ok {
-			return w, nil
+		select {
+		case c := <-l.conns:
+			if w, ok := l.p.v.wrapConn(c); ok {
+				return w, nil
+			}
+		case <-l.closed:
+			return nil, net.ErrClosed
 		}
 	}
 }
+
+func (l *vpnListener) Close() error {
+	l.once.Do(func() {
+		close(l.closed)
+		l.p.mu.Lock()
+		if l.p.cur == l {
+			l.p.cur = nil
+		}
+		l.p.mu.Unlock()
+	})
+	return nil
+}
+
+func (l *vpnListener) Addr() net.Addr { return l.p.l.Addr() }
 
 // idleListener is the listener for "no port is forwarded": it has an address
 // and never accepts anything.

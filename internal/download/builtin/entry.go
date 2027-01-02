@@ -62,7 +62,16 @@ type entry struct {
 	lastSent         time.Time
 	peers, seeds     int
 	nextDHT          time.Time
-	dirty            bool
+	// lastNudge is when its connections were last made anew (stall.go), and
+	// stallRetries how many times in a row since then nothing arrived.
+	lastNudge    time.Time
+	stallRetries int
+	// wokeTrackers is when its first announce was last hurried (wakeTrackers).
+	wokeTrackers time.Time
+	// redial is the peers to dial again once the connections the stall
+	// safeguard closed are gone (see redialLocked).
+	redial *redial
+	dirty  bool
 }
 
 func (en *entry) running() bool { return en.t != nil }

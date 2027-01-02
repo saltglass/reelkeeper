@@ -84,6 +84,9 @@ type Config struct {
 	// torrents. Tests shorten both.
 	StalledAfter time.Duration
 	Tick         time.Duration
+	// ReconnectStalledAfter is how long a download may receive nothing from
+	// peers that have pieces before it is reconnected to them (stall.go).
+	ReconnectStalledAfter time.Duration
 }
 
 const (
@@ -135,8 +138,10 @@ type Engine struct {
 	deleting  map[string]bool
 	deletions sync.WaitGroup
 
-	trk  *trackerLog
-	priv privateSet
+	trk *trackerLog
+	// asked is what the client has asked trackers about (wakeTrackers).
+	asked *askedLog
+	priv  privateSet
 
 	cfgMu sync.RWMutex
 	cfg   Config
@@ -171,6 +176,9 @@ func Open(cfg Config) (*Engine, error) {
 	}
 	if cfg.StalledAfter <= 0 {
 		cfg.StalledAfter = defaultStalledAfter
+	}
+	if cfg.ReconnectStalledAfter <= 0 {
+		cfg.ReconnectStalledAfter = defaultReconnectStalledAfter
 	}
 	if cfg.Tick <= 0 {
 		cfg.Tick = defaultTick
@@ -283,7 +291,8 @@ func (e *Engine) clientConfig() *torrent.ClientConfig {
 	cfg.LookupTrackerIp = e.lookupTracker
 	cfg.DhtStartingNodes = e.dhtStartingNodes
 
-	cfg.Slogger = slog.New(&capture{trk: e.trk, out: e.logger})
+	e.asked = &askedLog{}
+	cfg.Slogger = slog.New(&capture{trk: e.trk, asked: e.asked, out: e.logger})
 	cfg.Callbacks.ReadExtendedHandshake = e.privateHandshake
 	cfg.Callbacks.PeerConnAdded = append(cfg.Callbacks.PeerConnAdded, e.privatePeerAdded)
 	return cfg
