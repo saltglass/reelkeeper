@@ -137,7 +137,7 @@ together.
 - `just build`: production binary with the UI embedded, in `bin/reelkeeper`
 - `just image`: build the container image for amd64 and arm64
 - `just image-local`: build the image for this machine and load it
-- `just dev-stack` / `just dev-stack-down`: local docker compose (Colima)
+- `just dev-stack` / `just dev-stack-down`: local docker compose (Docker, or Colima on a Mac)
   with Postgres, qBittorrent, Transmission, Deluge, SABnzbd, NZBGet, fakenews
   (a made-up Usenet) and Seerr for integration testing (peer discovery
   permanently off; never on the internet)

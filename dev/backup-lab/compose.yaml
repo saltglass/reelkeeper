@@ -44,7 +44,7 @@ services:
       POSTGRES_DB: postgres
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro,z   # z: readable where SELinux is on (Fedora)
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "lab", "-d", "postgres"]
       interval: 3s
@@ -74,8 +74,8 @@ services:
       interval: 2s
       retries: 30
     volumes:
-      - ./bin:/labbin:ro
-      - ./driver/scripts:/lab:ro
+      - ./bin:/labbin:ro,z
+      - ./driver/scripts:/lab:ro,z
       - work:/work
       - data-rk-sqlite:/vol/rk-sqlite
       - data-rk-pg:/vol/rk-pg
@@ -101,7 +101,7 @@ services:
       - readonly:/readonly:ro
       - rootowned:/rootowned
     tmpfs:
-      - /tiny:size=3m,uid=65532,gid=65532,mode=0755
+      - /tiny:size=3m,mode=1777
 
   rk-pg:
     <<: *common
@@ -117,7 +117,7 @@ services:
       - readonly:/readonly:ro
       - rootowned:/rootowned
     tmpfs:
-      - /tiny:size=3m,uid=65532,gid=65532,mode=0755
+      - /tiny:size=3m,mode=1777
 
   rk-fresh-sqlite:
     <<: *common

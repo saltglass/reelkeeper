@@ -6,6 +6,7 @@ export COMPOSE_PROJECT_NAME=rk-backup-lab
 COMPOSE=(docker compose -f "$LAB/compose.yaml")
 PREFIX=rk-backup-lab
 DRIVER=$PREFIX-driver-1
+DRIVER_IMAGE=rk-backup-lab-driver:1
 
 PG_URL_BASE="postgres://lab:lab-only-pg-password@postgres:5432"
 PASS='Lab-Pass-1234!'
@@ -34,6 +35,17 @@ cname() { echo "$PREFIX-$1-1"; }
 d() { docker exec "$DRIVER" "$@"; }                          # as root
 du() { docker exec -u 65532:65532 "$DRIVER" "$@"; }       # as the app's user (files stay the app's)
 lt() { du /labbin/labtool "$@"; }                            # labtool, as the app's user
+
+# beside DOCKER_ARGS... -- COMMAND...: run a command in a throwaway toolbox container that joins one of
+# an instance's namespaces (--pid or --network container:NAME). The app's image has no shell, and on a Mac its
+# processes live in Colima's VM, so the host can't look at them directly.
+beside() {
+  local args=()
+  while [ "$1" != -- ]; do args+=("$1"); shift; done
+  shift
+  docker run --rm "${args[@]}" "$DRIVER_IMAGE" "$@" </dev/null
+}
+ns_routes() { beside --network "container:$(cname "$1")" -- ip route; } # the routes SVC itself has
 
 tnow() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
 elapsed() { perl -e "printf '%.1f', $2 - $1"; }
@@ -104,10 +116,9 @@ wait_restarted() { # svc previousStartedAt [timeout]
   return 1
 }
 vmhwm() { # peak resident memory (MiB) of the app process since it started
-  local pid kb
-  pid=$(docker inspect -f '{{.State.Pid}}' "$(cname "$1")" 2>/dev/null)
-  if [ -z "$pid" ] || [ "$pid" = 0 ]; then return 0; fi
-  kb=$(colima ssh -- sh -c "grep VmHWM /proc/$pid/status" 2>/dev/null </dev/null | awk '{print $2}')
+  local kb
+  # The app is process 1 of its own container.
+  kb=$(beside --network none --pid "container:$(cname "$1")" -- grep VmHWM /proc/1/status 2>/dev/null | awk '{print $2}')
   if [ -n "$kb" ]; then perl -e "printf '%.0f', $kb/1024"; fi
 }
 

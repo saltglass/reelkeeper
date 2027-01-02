@@ -221,6 +221,15 @@ func (c *catalog) readSQLite(ctx context.Context, db *sql.DB) error {
 				return err
 			}
 			t.FKs = append(t.FKs, fk)
+			// A rowid that is also a foreign key (download_sources.download_id) holds
+			// the parent's id, so it isn't handed out. It has no index of its own to
+			// show that it is unique.
+			for _, col := range t.Cols {
+				if col.Name == fk.Col && col.Identity {
+					col.Identity, col.NotNull = false, true
+					t.Uniques = append(t.Uniques, []string{col.Name})
+				}
+			}
 		}
 		fr.Close()
 		ir, err := db.QueryContext(ctx, `SELECT name FROM pragma_index_list(?) WHERE "unique" = 1 AND partial = 0`, n)

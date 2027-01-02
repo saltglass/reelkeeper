@@ -38,11 +38,11 @@ export OUT STATE SCALE LAB_IMAGE REELKEEPER_LAB_IMAGE
 preflight() {
   scenario "preflight"
   local missing=0
-  for c in docker jq perl go colima; do
+  for c in docker jq perl go; do
     command -v "$c" >/dev/null || { echo "missing tool: $c"; missing=1; }
   done
   [ "$missing" = 0 ] || exit 2
-  docker info >/dev/null 2>&1 || { echo "docker isn't running (try: colima start)"; exit 2; }
+  docker info >/dev/null 2>&1 || { echo "docker isn't running (on a Mac with Colima: colima start)"; exit 2; }
   # The older versions the upgrade scenarios start from must be pulled; the version under test is built.
   # They come from REELKEEPER_LAB_IMAGE (default ghcr.io/saltglass/reelkeeper), tags 0.8.4 and 0.8.1.
   for tag in 0.8.4 0.8.1; do
@@ -68,8 +68,8 @@ build_current() {
 }
 
 build() {
-  echo "building labtool (linux/arm64, static) and the driver image"
-  (cd "$ROOT" && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags lab -trimpath -ldflags '-s -w' -o "$LAB/bin/labtool" ./dev/backup-lab/labtool) || { echo "labtool build failed"; exit 2; }
+  echo "building labtool (Linux, this computer's architecture, static) and the driver image"
+  (cd "$ROOT" && CGO_ENABLED=0 GOOS=linux go build -tags lab -trimpath -ldflags '-s -w' -o "$LAB/bin/labtool" ./dev/backup-lab/labtool) || { echo "labtool build failed"; exit 2; }
   "${COMPOSE[@]}" build driver >/dev/null || { echo "driver image build failed"; exit 2; }
 }
 
@@ -109,10 +109,9 @@ isolation() {
     [ "$out" = 000 ] || { fail "driver reached https://$t" "$out"; ok=0; }
   done
   # from a Reelkeeper container: it has no shell, so show its network namespace has no route
-  pid=$(docker inspect -f '{{.State.Pid}}' "$(cname rk-sqlite)")
-  rt=$(colima ssh -- sudo nsenter -t "$pid" -n ip route 2>/dev/null)
+  rt=$(ns_routes rk-sqlite 2>/dev/null)
   if [ -n "$rt" ] && ! grep -q '^default' <<<"$rt"; then pass "rk-sqlite's own network namespace has no default route" "$(echo $rt)"; else fail "rk-sqlite namespace routes" "${rt:-could not read}"; ok=0; fi
-  rt=$(colima ssh -- sudo nsenter -t "$(docker inspect -f '{{.State.Pid}}' "$(cname rk-pg)")" -n ip route 2>/dev/null)
+  rt=$(ns_routes rk-pg 2>/dev/null)
   if [ -n "$rt" ] && ! grep -q '^default' <<<"$rt"; then pass "rk-pg's own network namespace has no default route"; else fail "rk-pg namespace routes" "${rt:-could not read}"; ok=0; fi
   if [ "$ok" != 1 ]; then
     echo "ISOLATION FAILED - aborting before anything else runs"

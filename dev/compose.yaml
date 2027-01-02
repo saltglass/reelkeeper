@@ -1,5 +1,5 @@
 # Local development stack for integration tests (`just dev-stack`).
-# Runs on this Mac under Colima. It is never deployed; the credentials below
+# Runs under Docker (on a Mac, Colima). It is never deployed; the credentials below
 # are throwaway local-only values, so they're written here rather than kept
 # in a secrets manager.
 #
@@ -207,7 +207,9 @@ services:
       - downloads:/mnt/downloads
       # Makes fakenews its only news server at every start (NZBGet's default
       # config names a real one).
-      - ./nzbget-init:/custom-cont-init.d:ro
+      # `z` lets the container read it where SELinux is on (Fedora); it does
+      # nothing elsewhere.
+      - ./nzbget-init:/custom-cont-init.d:ro,z
     depends_on:
       - fakenews
     healthcheck:

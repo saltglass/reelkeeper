@@ -69,9 +69,9 @@ web-deps:
         npm ci
     fi
 
-# Start the local Postgres, qBittorrent, Transmission, Deluge and Seerr containers (Colima)
+# Start the local Postgres, qBittorrent, Transmission, Deluge, Seerr, SABnzbd and NZBGet containers (needs Docker; on a Mac, Colima is started if it isn't running)
 dev-stack:
-    @colima status >/dev/null 2>&1 || colima start
+    @docker info >/dev/null 2>&1 || colima start
     docker compose -f dev/compose.yaml up -d --wait
 
 # Run the integration tests that use the dev stack's real qBittorrent, Transmission and Deluge (moving torrents between them, and between a throwaway Transmission and the built-in client), and its SABnzbd with the made-up Usenet (fakenews).
@@ -90,7 +90,7 @@ dev-stack-down:
 
 # Stress-test Reelkeeper's own backup and restore in an isolated lab (about an hour; results in dev/backup-lab/results/)
 backup-lab:
-    @colima status >/dev/null 2>&1 || colima start
+    @docker info >/dev/null 2>&1 || colima start
     dev/backup-lab/run.sh
 
 # Measure the built-in client's memory with thousands of made-up seeding torrents (about 1.5 hours; loopback only, nothing leaves the computer).

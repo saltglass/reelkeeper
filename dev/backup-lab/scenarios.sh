@@ -198,6 +198,11 @@ s_chain() {
 # schema_of SVC: the newest migration the database has
 schema_of() { lt sql --db "$(inst_db "$1")" --query "SELECT MAX(version_id) FROM goose_db_version" | tail -1; }
 
+# Columns added since 0.8.4, by migrations 20 (moving torrents), 21 (requested), 22 (upgrades) and 23 (protocol).
+NEW_COLS=downloads.client,downloads.move_state,downloads.move_to,downloads.move_old_bytes,downloads.move_was_paused
+NEW_COLS=$NEW_COLS,downloads.move_layout,downloads.move_started_at,downloads.seed_seconds_offset,downloads.uploaded_offset
+NEW_COLS=$NEW_COLS,downloads.moved_at,downloads.requested,downloads.protocol,versions.upgrades,root_folders.upgrade_found
+
 # One older-version case: an instance of an old Reelkeeper, seeded, backed up through its own API,
 # restored into a current instance (the upgrade path).
 old_case() { # old target mode(inplace|firstrun) ignore-cols
@@ -225,8 +230,9 @@ old_case() { # old target mode(inplace|firstrun) ignore-cols
   fi
   if [ "$RESTORE_OK" = true ]; then pass "S7: upgrade restore succeeded" "${RSECS}s; $RESTORE_MSG"; else fail "S7: upgrade restore" "http $RCODE ${RMSG0:-} ok='$RESTORE_OK' $RESTORE_MSG"; return; fi
   dump_to "$target" "$old.restored.txt"
-  # What later migrations add or change: the backfill table (migration 19); blocklist.expires_at and blocklist.rule (migration 18)
-  assert_same "S7: data equals the old dump (allowed: backfill table; ${icols:-no changed columns})" "$old.D0.txt" "$old.restored.txt" --ignore backfill ${icols:+--ignore-cols "$icols"}
+  # What later migrations add or change: the backfill table (migration 19); blocklist.expires_at and blocklist.rule (migration 18);
+  # and what migrations 20 to 23 add (NEW_COLS). A new migration that adds a table or column has to be added here.
+  assert_same "S7: data equals the old dump (allowed: tables and columns added since; ${icols:-no changed columns})" "$old.D0.txt" "$old.restored.txt" --ignore backfill,download_sources --ignore-cols "$NEW_COLS${icols:+,$icols}"
   if [ -n "$icols" ]; then
     out=$(lt verify-blocklist --db "$(inst_db "$target")" 2>&1) && pass "S7: blocklist.rule and expires_at were derived as migration 18 says" "$(tail -1 <<<"$out")" || fail "S7: migration 18's derived columns" "$out"
   fi
@@ -441,9 +447,8 @@ s_busy() {
 
 # ctr_ls SVC PATH: list a directory inside a container's filesystem (no shell in the image)
 ctr_ls() {
-  local pid
-  pid=$(docker inspect -f '{{.State.Pid}}' "$(cname "$1")")
-  colima ssh -- sudo ls -A "/proc/$pid/root$2" 2>&1 </dev/null
+  # As the app's own user, which may look into its process's root.
+  beside --network none --user 65532:65532 --pid "container:$(cname "$1")" -- ls -A "/proc/1/root$2" 2>&1
 }
 
 # Scenario 13: no space, read-only, no permission.

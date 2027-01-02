@@ -13,7 +13,7 @@ just backup-lab          # everything, from scratch; about an hour. Results in r
 just backup-lab-down     # remove the lab's containers, network and volumes
 ```
 
-Needs Colima (or Docker), `jq`, `perl`, Go. `run.sh` builds the version under test from the working tree
+Needs Docker (on a Mac, Colima), `jq`, `perl`, Go. `run.sh` builds the version under test from the working tree
 (`docker buildx build --load` from the repo root, tagged `reelkeeper-lab:current`), so the lab tests what is
 checked out. The older versions the upgrade scenarios start from, `reelkeeper:0.8.4` and `0.8.1`, must already
 be pulled first, from `ghcr.io/saltglass/reelkeeper` or, with `REELKEEPER_LAB_IMAGE`, from another registry path. The lab never touches the dev stack (`dev/compose.yaml`), except
@@ -25,7 +25,7 @@ Useful knobs (environment variables):
 | --- | --- |
 | `LAB_IMAGE=repo/image:tag` | test that image (for example a released tag) instead of building the working tree |
 | `RUN_ONLY="s1 s2 s7"` | only those scenarios (`s1`..`s17`; the core instances are still built; `s15` includes the crash scenarios 10 and 11) |
-| `SCALE=0.2` | a smaller seed for a quick check of the lab itself (default 1) |
+| `SCALE=0.2` | a smaller seed for a quick check of the lab itself (default 1). At 0.2, `s12` shrinks the backups enough to fit the 3 MB "full" folder, so run `s13` without `s12` |
 | `BIGSCALE=3` | the multiplier for the "big" scenarios (15, 10, 11) |
 | `LAB_REUSE=1` | keep containers, volumes and the earlier run's core instances (development) |
 | `REAL_BACKUP=path` | the real backup for scenario 16 (scenario 16 is skipped when it is not set) |
@@ -37,7 +37,7 @@ Useful knobs (environment variables):
   (wiped and recreated per scenario); `rk-wrongkey` (a different secret key); and older versions
   `rk-old081` (0.8.1, SQLite), `rk-old081-pg` (0.8.1, Postgres), `rk-old084` (0.8.4, Postgres),
   `rk-old084-sqlite` (0.8.4, SQLite). The keys and passwords in it are made up, and marked lab-only.
-* `labtool/`: a Go program (static, linux/arm64) with `seed`, `dump`, `compare`, `mutate`, `fkcheck`, and a few
+* `labtool/`: a Go program (static, built for this computer's architecture) with `seed`, `dump`, `compare`, `mutate`, `fkcheck`, and a few
   helpers. It never uses `internal/backup`, because that is what is under test.
   * `seed` is catalog-driven: it reads the tables, columns and keys from the database itself, so it works on
     older schemas too. It fills everything in foreign-key order with realistic data and edge values (emoji,
