@@ -553,6 +553,18 @@ func (s *Service) mvAdd(ctx context.Context, e *moveEnv, d *Download) error {
 	if hash != d.Hash {
 		return failf("%s took it as a different torrent (%s)", sentenceName(e.newName), hash)
 	}
+	// qBittorrent 5.3 may list a torrent only a moment after it took it. (One
+	// that never shows is waitStopped's error.)
+	for deadline := time.Now().Add(s.moveTiming.begin); time.Now().Before(deadline); {
+		if _, found, err := torrentIn(ctx, e.new, d.Category, d.Hash); err != nil {
+			return err
+		} else if found {
+			break
+		}
+		if err := sleep(ctx, s.moveTiming.poll); err != nil {
+			return err
+		}
+	}
 	// Stopped means stopped: a new client may first check what it was given.
 	if _, stopped, err := s.waitStopped(ctx, e.new, d); err != nil {
 		return err

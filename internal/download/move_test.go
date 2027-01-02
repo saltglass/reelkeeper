@@ -70,6 +70,7 @@ type simTorrent struct {
 	paused   bool // the state it goes back to when not checking
 	pendStop int  // list calls until a stop shows
 	pendChk  int  // list calls until a check is over
+	pendList int  // list calls until it is listed
 	grows    int64
 	noPeers  bool // its details never arrive
 }
@@ -89,6 +90,7 @@ type simClient struct {
 	// that ending as it checks them, as Transmission does.
 	ownSuffix, renamesOnCheck string
 	stopLag, checkLag         int
+	listLag                   int   // list calls until a new torrent shows, as in qBittorrent 5.3
 	staleVerified             int64 // what a new torrent claims before it is checked
 	failOn                    map[string]error
 	deleted                   []string
@@ -141,7 +143,7 @@ func (c *simClient) Add(_ context.Context, a Add) (string, error) {
 	if a.FilesIn != "" {
 		in = a.FilesIn
 	}
-	t := &simTorrent{files: files, filesIn: in, paused: a.Stopped, folder: a.SavePath}
+	t := &simTorrent{pendList: c.listLag, files: files, filesIn: in, paused: a.Stopped, folder: a.SavePath}
 	t.Hash, t.Category, t.SavePath, t.Tags = h, a.Category, in, a.Tags
 	// A magnet link has no details until the client has fetched them.
 	if len(a.Torrent) > 0 {
@@ -238,6 +240,10 @@ func (c *simClient) Torrents(_ context.Context, cat string) ([]Torrent, error) {
 	var out []Torrent
 	for _, t := range c.tors {
 		if t.Category != cat {
+			continue
+		}
+		if t.pendList > 0 {
+			t.pendList--
 			continue
 		}
 		c.tick(t)
@@ -809,6 +815,26 @@ func TestMoveFromTransmissionRenamesPartFiles(t *testing.T) {
 
 // A torrent the user had paused is paused again in the new client; one that
 // had not been is running.
+// qBittorrent 5.3 may list a torrent only a moment after it took it. The
+// move waits for it, rather than giving up until the next try.
+func TestMoveWaitsForTheNewClientToListTheTorrent(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.Store) {
+		m := newMover(t, db, settings.ClientTransmission, settings.ClientQBittorrent)
+		m.nw.listLag = 3
+		h := m.seed(seed{have: 600, onDisk: "plain"})
+		m.switchClient(false)
+		if _, err := m.run(); err != nil {
+			t.Fatal(err)
+		}
+		if d := m.download(h); d.Client != settings.ClientQBittorrent || d.MoveState != "" {
+			t.Fatalf("record = %+v", d)
+		}
+		if len(m.nw.added) != 1 {
+			t.Errorf("added %d times", len(m.nw.added))
+		}
+	})
+}
+
 func TestMoveKeepsPaused(t *testing.T) {
 	storetest.Each(t, func(t *testing.T, db *store.Store) {
 		m := newMover(t, db, settings.ClientQBittorrent, settings.ClientTransmission)
