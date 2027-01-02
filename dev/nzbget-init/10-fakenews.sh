@@ -18,4 +18,9 @@ Server1.Password=dev
 Server1.Encryption=no
 Server1.Connections=4
 CONF
+# A fresh volume starts with a work folder that doesn't exist in this image's
+# container, and a downloads volume only root can write to.
+sed -i -E 's|^InterDir=.*|InterDir=/mnt/downloads/nzbget-intermediate|' "$conf"
+mkdir -p /mnt/downloads/nzbget-intermediate
+chown 1000:1000 /mnt/downloads /mnt/downloads/nzbget-intermediate
 echo "nzbget: news server set to fakenews only"

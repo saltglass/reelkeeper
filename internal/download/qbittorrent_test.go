@@ -172,6 +172,13 @@ func (f *fakeQbit) serve(w http.ResponseWriter, r *http.Request) {
 		f.rechecked = append(f.rechecked, r.Form.Get("hashes"))
 	case "/api/v2/torrents/setShareLimits":
 		_ = r.ParseForm()
+		// As qBittorrent 5.3, the strictest so far, requires.
+		for _, p := range []string{"hashes", "ratioLimit", "seedingTimeLimit", "inactiveSeedingTimeLimit", "shareLimitAction", "shareLimitsMode"} {
+			if r.Form.Get(p) == "" {
+				http.Error(w, "Missing required parameters: "+p, http.StatusBadRequest)
+				return
+			}
+		}
 		f.limit = append(f.limit, r.Form.Get("hashes"))
 	case "/api/v2/torrents/delete":
 		_ = r.ParseForm()

@@ -550,9 +550,9 @@ func (q *QBittorrent) NoShareLimits(ctx context.Context, category string, hashes
 	joined := strings.Join(hashes, "|")
 	b, status, err := q.do(ctx, http.MethodPost, "/api/v2/torrents/setShareLimits", form(url.Values{
 		"hashes": {joined}, "ratioLimit": {"-1"}, "seedingTimeLimit": {"-1"}, "inactiveSeedingTimeLimit": {"-1"},
-		// Required by qBittorrent 5.2 (older versions ignore it); with no
-		// limits it never applies.
-		"shareLimitAction": {"Default"},
+		// Required by qBittorrent 5.2, and the mode by 5.3 (older versions
+		// ignore them); with no limits they never apply.
+		"shareLimitAction": {"Default"}, "shareLimitsMode": {"Default"},
 	}))
 	if err != nil {
 		return err

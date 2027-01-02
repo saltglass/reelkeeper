@@ -112,7 +112,7 @@ func startIsolatedTransmission(t *testing.T) *isolatedTransmission {
 	name := fmt.Sprintf("reelkeeper-test-builtin-%d", time.Now().UnixNano())
 	out, err := exec.Command("docker", "run", "-d", "--pull", "never", "--name", name, "--network", "none",
 		"-e", fmt.Sprintf("PUID=%d", os.Getuid()), "-e", fmt.Sprintf("PGID=%d", os.Getgid()),
-		"-v", conf+":/config", "-v", dl+":"+dl, image).CombinedOutput()
+		"-v", conf+":/config:z", "-v", dl+":"+dl+":z", image).CombinedOutput()
 	if err != nil {
 		_ = os.RemoveAll(root)
 		t.Fatalf("starting the throwaway Transmission: %v\n%s", err, out)

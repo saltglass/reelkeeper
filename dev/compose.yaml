@@ -10,7 +10,8 @@
 #                1.2 Transmission client; user/password: reelkeeper/reelkeeper)
 #   Deluge       http://localhost:8112  (web UI and JSON-RPC at /json; for the
 #                1.4 Deluge client; web password: reelkeeper, no username. A fresh
-#                config volume starts with Deluge's default, "deluge")
+#                config volume starts with Deluge's default, "deluge", and
+#                with the Label plugin off: change both once)
 #   Seerr        http://localhost:5055  (used from M5 for compat testing)
 #   SABnzbd      http://localhost:8085  (2.0 Usenet client; its API key is in
 #                /config/sabnzbd.ini, and its only news server is fakenews)
