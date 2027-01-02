@@ -42,41 +42,51 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* The beam's and the film reel's colours. The Custom theme sets these names on
+   <html> in its own accent (lib/color.ts, which holds the same amber values
+   to match their brightness; change both). */
+:root {
+  --beam-near: #fff0d2;
+  --beam-mid: #ffd596;
+  --beam-far: #e8964a;
+  --beam-dust: #fff3dc;
+  --reel-glow: #f0a04b;
+  --reel-line: #ffc98c;
+}
+/* On the pale ground light can't be lighter, so the beam is warmer instead. */
+[data-theme="light"] {
+  --beam-near: #ffb65c;
+  --beam-mid: #f9a94e;
+  --beam-far: #ffb65c;
+  --beam-dust: #b9731f;
+  --reel-line: #a8621a;
+}
+
+.reel-glow stop {
+  stop-color: var(--reel-glow);
+}
 .beam-light stop {
-  stop-color: #fff0d2;
+  stop-color: var(--beam-near);
   stop-opacity: 0.95;
 }
 .beam-light stop:nth-child(2) {
-  stop-color: #ffd596;
+  stop-color: var(--beam-mid);
   stop-opacity: 0.5;
 }
 .beam-light stop:nth-child(3) {
-  stop-color: #e8964a;
+  stop-color: var(--beam-far);
   stop-opacity: 0.06;
 }
 .beam-dust {
-  fill: #fff3dc;
-}
-/* On the pale ground light can't be lighter, so the beam is warmer instead. */
-[data-theme="light"] .beam-light stop {
-  stop-color: #ffb65c;
-}
-[data-theme="light"] .beam-light stop:nth-child(2) {
-  stop-color: #f9a94e;
+  fill: var(--beam-dust);
 }
 [data-theme="light"] .beam-light stop:nth-child(3) {
   stop-opacity: 0.12;
 }
-[data-theme="light"] .beam-dust {
-  fill: #b9731f;
-}
 
 .reel-lines {
-  stroke: #ffc98c;
+  stroke: var(--reel-line);
   stroke-opacity: 0.6;
-}
-[data-theme="light"] .reel-lines {
-  stroke: #a8621a;
 }
 
 .scene-glow {

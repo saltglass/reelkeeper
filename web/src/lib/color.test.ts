@@ -29,4 +29,18 @@ describe("colour maths", () => {
     expect(v.primary).toMatch(/^#[0-9a-f]{6}$/);
     expect(contrast(v["primary-foreground"], v.primary)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("colours the beam and the reel in the accent, as bright as the amber", () => {
+    for (const base of ["dark", "light"] as const) {
+      const amber = buildCustomTheme("#f0a04b", base);
+      for (const { hex } of accentPresets) {
+        const v = buildCustomTheme(hex, base);
+        for (const name of ["beam-mid", "beam-far", "reel-glow", "reel-line"] as const) {
+          const off = Math.abs(hexToHsl(v[name])[0] - hexToHsl(hex)[0]);
+          expect(Math.min(off, 360 - off)).toBeLessThan(6);
+          expect(contrast(v[name], amber[name])).toBeLessThan(1.05);
+        }
+      }
+    }
+  });
 });

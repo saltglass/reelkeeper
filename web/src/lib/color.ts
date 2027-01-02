@@ -86,9 +86,48 @@ function fitContrast(
   return c;
 }
 
-/** The theme variables the Custom theme sets, by their CSS names in index.css. */
+/**
+ * The amber of the projector beam and the film reel (styles/background.css;
+ * keep the two in step).
+ */
+const sceneColours = {
+  dark: {
+    "beam-near": "#fff0d2",
+    "beam-mid": "#ffd596",
+    "beam-far": "#e8964a",
+    "beam-dust": "#fff3dc",
+    "reel-glow": "#f0a04b",
+    "reel-line": "#ffc98c",
+  },
+  light: {
+    "beam-near": "#ffb65c",
+    "beam-mid": "#f9a94e",
+    "beam-far": "#ffb65c",
+    "beam-dust": "#b9731f",
+    "reel-glow": "#f0a04b",
+    "reel-line": "#a8621a",
+  },
+} as const;
+type SceneVar = keyof (typeof sceneColours)["dark"];
+
+/** `like` in another hue, just as bright, so text over it reads as well as before. */
+function rehue(like: string, h: number): string {
+  const s = hexToHsl(like)[1];
+  const target = luminance(like);
+  let lo = 0;
+  let hi = 100;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2;
+    if (luminance(hsl(h, s, mid)) < target) lo = mid;
+    else hi = mid;
+  }
+  return hsl(h, s, hi);
+}
+
+/** The theme variables the Custom theme sets, by their CSS names in index.css
+ * and styles/background.css. */
 export type ThemeVars = Record<
-  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "logo",
+  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "logo" | SceneVar,
   string
 >;
 
@@ -101,7 +140,8 @@ const bases = {
 
 /**
  * The Custom theme: Dark or Light with your accent in place of the orange.
- * Only the accent changes (buttons, links, the focus ring and the logo).
+ * Only the accent changes: buttons, links, the focus ring, the logo, and the
+ * light of the projector beam and film reel backgrounds.
  */
 export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeVars {
   const [h, s0, l0] = hexToHsl(accent);
@@ -128,7 +168,12 @@ export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeV
     pl += w >= k ? -1.5 : 1.5;
   }
 
+  const scene = Object.fromEntries(
+    Object.entries(sceneColours[base]).map(([name, amber]) => [name, rehue(amber, h)]),
+  ) as Record<SceneVar, string>;
+
   return {
+    ...scene,
     primary,
     "primary-foreground": primaryFg,
     ring: link,

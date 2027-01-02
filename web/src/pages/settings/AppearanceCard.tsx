@@ -208,8 +208,9 @@ export function AppearanceCard() {
                 ]}
               />
               <span className="text-sm text-muted-foreground">
-                Your accent replaces the orange: buttons, links, the logo and the focus ring.
-                Reelkeeper adjusts it until every pair is easy to read.
+                Your accent replaces the orange: buttons, links, the logo, the focus ring and the
+                light of the projector beam and film reel. Reelkeeper adjusts it until every pair is
+                easy to read.
               </span>
             </div>
 

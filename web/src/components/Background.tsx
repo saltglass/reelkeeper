@@ -147,9 +147,16 @@ function Reel() {
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="reel-glow" gradientUnits="userSpaceOnUse" cx="1230" cy="560" r="900">
-          <stop stopColor="#f0a04b" stopOpacity=".34" />
-          <stop offset="1" stopColor="#f0a04b" stopOpacity="0" />
+        <radialGradient
+          id="reel-glow"
+          gradientUnits="userSpaceOnUse"
+          cx="1230"
+          cy="560"
+          r="900"
+          className="reel-glow"
+        >
+          <stop stopOpacity=".34" />
+          <stop offset="1" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect width="1600" height="1000" fill="url(#reel-glow)" />
