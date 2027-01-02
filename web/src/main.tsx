@@ -4,17 +4,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RequestError } from "@/api/client";
 import { makeRouter } from "@/router";
-// The contact-sheet fonts (all SIL Open Font License): Barlow for the
-// interface, Barlow Condensed for headings, DM Mono for numbers and edge print.
-import "@fontsource/barlow/latin-400.css";
-import "@fontsource/barlow/latin-500.css";
-import "@fontsource/barlow/latin-600.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource/dm-mono/latin-400.css";
-import "@fontsource/dm-mono/latin-500.css";
+// Hanken Grotesk (SIL Open Font License), one file with every weight.
+import "@fontsource-variable/hanken-grotesk/index.css";
 import "./index.css";
-import "./styles/movies.css";
+import "./styles/background.css";
 import "./styles/activity.css";
 import "./styles/system.css";
 import "./styles/settings-library.css";

@@ -176,6 +176,8 @@ describe("the VPN section", () => {
     open(base, vpnCheck(checks));
     await screen.findByText("Drop a .conf file here");
     const input = screen.getByLabelText("WireGuard config file");
+    // A filter makes iOS grey out every .conf file.
+    expect(input).not.toHaveAttribute("accept");
     await userEvent.upload(input, new File(["client\ndev tun\n"], "client.conf"));
     expect(await screen.findByText(/it has no \[Interface\] section/)).toBeInTheDocument();
     // Still no VPN, so no save bar for it.

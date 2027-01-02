@@ -53,8 +53,8 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-9 cursor-pointer items-center  border bg-card px-3.5 text-sm font-medium transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-input active:scale-95",
-        active && "border-primary/55 bg-accent text-accent-foreground",
+        "inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-input bg-muted px-3.5 text-sm font-semibold transition-colors duration-[calc(160ms*var(--m))] hover:bg-accent",
+        active && "border-ring/60 bg-accent text-accent-foreground",
       )}
     >
       {children}
@@ -102,7 +102,7 @@ function HistoryList({ events: kinds }: { events: HistoryEventKind[] }) {
   }
   return (
     <div className="space-y-4">
-      <ul className="tl film-v flex flex-col py-3">
+      <ul className="tl glass glass-long flex flex-col px-4 py-3 sm:px-5">
         {shown.map((e, i) => (
           <HistoryRow key={e.id} event={e} variant="timeline" index={i} />
         ))}

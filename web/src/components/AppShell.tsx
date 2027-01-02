@@ -18,6 +18,7 @@ import {
   ListOrdered,
   ListTodo,
   LogOut,
+  Menu,
   MonitorPlay,
   Moon,
   Palette,
@@ -35,7 +36,6 @@ import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { JumpTo } from "@/components/JumpTo";
 import { Logo } from "@/components/Logo";
 import { Toaster } from "@/components/Toaster";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -50,6 +50,7 @@ import { useAuthState } from "@/hooks/auth";
 import { queueQuery } from "@/hooks/downloads";
 import { useLiveEvents } from "@/hooks/events";
 import { moviesQuery, seriesListQuery } from "@/hooks/library";
+import { useSmallScreen } from "@/hooks/screen";
 import { generalSettingsQuery } from "@/hooks/settings";
 import { themes, useAppearance } from "@/hooks/theme";
 import { missingTotal, wantedCountsQuery } from "@/hooks/wanted";
@@ -61,10 +62,10 @@ type NavItem = {
   icon: ReactNode;
   count?: "movies" | "series" | "wanted" | "queue";
 };
-// A section with no title (Home) has no heading in the sidebar or breadcrumb.
+// A section with no title (Home) has no heading in the sidebar.
 type NavSection = { title: string; items: NavItem[] };
 
-/** Every page, by section. The breadcrumb and Jump to use this list too. */
+/** Every page, by section. Jump to uses this list too. */
 export const nav: NavSection[] = [
   { title: "", items: [{ to: "/", label: "Home", icon: <House /> }] },
   {
@@ -108,27 +109,9 @@ export const nav: NavSection[] = [
   },
 ];
 
-/** The section and page a path belongs to, for the breadcrumb. */
-export function whereAmI(pathname: string): { section: string; page: string } | undefined {
-  const path = pathname.replace(/\/+$/, "") || "/";
-  let best: { section: string; page: string; len: number } | undefined;
-  for (const s of nav) {
-    for (const i of s.items) {
-      const under = i.to !== "/" && path.startsWith(`${i.to}/`);
-      if ((path === i.to || under) && (!best || i.to.length > best.len)) {
-        best = { section: s.title, page: i.label, len: i.to.length };
-      }
-    }
-  }
-  return best;
-}
-
-// The library lists use the whole window, so the poster grid shows as many
-// columns as fit; other pages keep a readable width.
-const widePages = new Set(["/movies", "/series"]);
-function wide(pathname: string) {
-  return widePages.has(pathname.replace(/\/+$/, "") || "/");
-}
+// Settings, System and the sign-in details are forms and short lists: they keep
+// a readable width. The library and Activity use the whole window.
+const narrow = (pathname: string) => /^\/(settings|system|review)(\/|$)/.test(pathname);
 
 /** Asks the Jump to box to open (it listens for this event). */
 export function openJumpTo() {
@@ -139,6 +122,7 @@ export function AppShell() {
   const { data: auth } = useAuthState();
   const { data: general } = useQuery(generalSettingsQuery);
   const [menuOpen, setMenuOpen] = useState(false);
+  const small = useSmallScreen();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useLiveEvents(Boolean(auth?.authenticated));
@@ -153,28 +137,30 @@ export function AppShell() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <div className="flex min-h-full">
-      {/* The menu stays put while the page scrolls. */}
-      <aside className="sticky top-0 hidden h-svh w-58 shrink-0 overflow-y-auto border-r bg-sidebar md:block">
-        <Sidebar name={name} />
-      </aside>
-
-      <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-        <DialogContent className="top-0 left-0 h-full max-w-72 translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-sidebar p-0">
-          <DialogTitle className="sr-only">Menu</DialogTitle>
+    <div className="min-h-full">
+      {small ? (
+        <>
+          <Dock onMore={() => setMenuOpen(true)} moreOpen={menuOpen} />
+          <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+            <DialogContent className="top-4 bottom-4 left-4 w-auto max-w-72 translate-x-0 translate-y-0 overflow-y-auto p-0">
+              <DialogTitle className="sr-only">Menu</DialogTitle>
+              <Sidebar name={name} />
+            </DialogContent>
+          </Dialog>
+        </>
+      ) : (
+        // The menu floats in place while the page scrolls.
+        <aside className="glass fixed top-[18px] bottom-[18px] left-[18px] z-20 w-[238px] overflow-y-auto [scrollbar-width:none]">
           <Sidebar name={name} />
-        </DialogContent>
-      </Dialog>
+        </aside>
+      )}
 
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <TopBar pathname={pathname} onMenu={() => setMenuOpen(true)} />
+      <div className="max-w-[1900px] px-4 pt-5 pb-[calc(1.5rem+var(--dock))] lg:pt-[26px] lg:pr-6 lg:pl-[274px]">
+        <Tools />
         <main
           // A new key per page replays the entrance animation.
           key={pathname}
-          className={cn(
-            "animate-page-in relative z-[1] mx-auto w-full flex-1",
-            wide(pathname) ? "px-3 py-4 md:px-6 md:py-6" : "max-w-4xl p-4 md:p-8",
-          )}
+          className={cn("animate-page-in", narrow(pathname) && "max-w-5xl")}
         >
           <Outlet />
         </main>
@@ -184,6 +170,45 @@ export function AppShell() {
     </div>
   );
 }
+
+/** The floating menu at the bottom of a small screen. */
+function Dock({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+  const item =
+    "grid min-h-14 content-center justify-items-center gap-0.5 rounded-xl text-[13px] font-medium text-foreground/90 [&_svg]:size-5";
+  const pages = nav.flatMap((s) => s.items).filter((i) => dockPages.has(i.to));
+  return (
+    <nav
+      aria-label="Main"
+      className="glass-pop fixed right-4 bottom-3.5 left-4 z-40 mx-auto grid max-w-lg grid-cols-5 p-1.5"
+    >
+      {pages.map((i) => (
+        <Link
+          key={i.to}
+          to={i.to}
+          activeOptions={{ exact: i.to === "/" }}
+          className={item}
+          activeProps={{
+            className: "bg-accent [&_svg]:text-accent-foreground",
+            "aria-current": "page",
+          }}
+        >
+          {i.icon}
+          {i.label}
+        </Link>
+      ))}
+      <button
+        type="button"
+        className={cn(item, "cursor-pointer")}
+        aria-expanded={moreOpen}
+        onClick={onMore}
+      >
+        <Menu />
+        More
+      </button>
+    </nav>
+  );
+}
+const dockPages = new Set(["/", "/movies", "/wanted", "/activity/queue"]);
 
 function Sidebar({ name }: { name: string }) {
   const counts = useNavCounts();
@@ -198,36 +223,42 @@ function Sidebar({ name }: { name: string }) {
   const folded = (section: NavSection) =>
     folding.has(section.title) && !section.items.some((i) => pathname.startsWith(i.to));
   return (
-    <nav className="flex min-h-full flex-col pt-5 pb-4" aria-label="Main">
-      <div className="mb-3 px-5">
+    <nav className="flex min-h-full flex-col p-2.5 pt-4" aria-label="Main">
+      <div className="mb-2 px-3">
         <Link to="/" className="flex min-h-11 items-center gap-2.5">
           <Logo className="size-7" />
           <span className="flex min-w-0 flex-col">
-            <span className="font-condensed truncate text-[26px] leading-none font-semibold tracking-[0.04em] uppercase">
+            <span className="truncate text-xl leading-tight font-semibold tracking-tight">
               {name}
             </span>
             {status?.version && (
-              <span className="font-mono text-[11px] text-muted-foreground">{status.version}</span>
+              <span className="truncate text-xs text-muted-foreground">{status.version}</span>
             )}
           </span>
         </Link>
       </div>
       {nav.map((section, si) => {
-        // Settings and System sit together under one heading, as in the design.
-        const heading =
-          section.title === "Settings" ? "Setup" : folding.has(section.title) ? "" : section.title;
+        // Settings and System, folded, sit together under one heading.
+        const heading = folding.has(section.title)
+          ? section.title === "Settings" && folded(section)
+            ? "Setup"
+            : ""
+          : section.title;
         return (
           <div key={section.title || si} className="flex flex-col">
-            {heading && <p className="label-caps px-5 pt-4 pb-1">{heading}</p>}
+            {heading && (
+              <p className="px-3.5 pt-3.5 pb-1 text-[13px] text-muted-foreground">{heading}</p>
+            )}
             {folded(section) ? (
-              <NavRow to={section.items[0]?.to ?? "/"} label={section.title} />
+              <NavRow
+                to={section.items[0]?.to ?? "/"}
+                label={section.title}
+                icon={foldIcons[section.title]}
+              />
             ) : (
               <>
                 {folding.has(section.title) && (
-                  <p className="flex min-h-11 items-center gap-2 px-5 text-[15px] text-foreground">
-                    <span className="w-3 font-mono text-xs" aria-hidden="true">
-                      ▾
-                    </span>
+                  <p className="px-3.5 pt-3.5 pb-1 text-[13px] text-muted-foreground">
                     {section.title}
                   </p>
                 )}
@@ -239,7 +270,7 @@ function Sidebar({ name }: { name: string }) {
                       key={item.to}
                       to={item.to}
                       label={item.label}
-                      indent={folding.has(section.title)}
+                      icon={item.icon}
                       count={full ? undefined : n}
                       full={full}
                     />
@@ -250,9 +281,11 @@ function Sidebar({ name }: { name: string }) {
           </div>
         );
       })}
-      <div className="mt-auto flex flex-col gap-1 px-5 pt-5">
-        <VpnIndicator />
-        <LiveCard />
+      <div className="mt-auto pt-3">
+        <div className="flex flex-col rounded-lg bg-field px-3.5 py-2 empty:hidden">
+          <LiveCard />
+          <VpnIndicator />
+        </div>
       </div>
     </nav>
   );
@@ -260,46 +293,39 @@ function Sidebar({ name }: { name: string }) {
 
 /** The sections that fold up to one row unless you are inside them. */
 const folding = new Set(["Settings", "System"]);
+const foldIcons: Record<string, ReactNode> = { Settings: <Settings2 />, System: <Activity /> };
 
-/** One menu row: a ▸ marker, the page name and, on the right, a number in
- * mono. The current page is orange on the sheet's own colour. */
+/** One menu row: an icon, the page name and, on the right, a number. The
+ * current page is a lighter pane with its icon in the accent colour. */
 function NavRow({
   to,
   label,
   count,
   full,
-  indent,
+  icon,
 }: {
   to: string;
   label: string;
   count?: number;
   full?: boolean;
-  indent?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <Link
       to={to}
       // Home ("/") is active only on itself, not under every page.
       activeOptions={{ exact: to === "/" }}
-      className={cn(
-        "group flex min-h-11 items-center gap-2 pr-5 text-[15px] text-foreground/90 hover:bg-background/60 hover:text-foreground",
-        indent ? "pl-10 text-sm" : "pl-5",
-      )}
-      activeProps={{ className: "bg-background !text-accent-foreground", "aria-current": "page" }}
+      className="flex min-h-[42px] items-center gap-3 rounded-[13px] border border-transparent px-3.5 text-[15px] font-medium text-foreground/90 hover:bg-muted hover:text-foreground [&_svg]:size-[19px] [&_svg]:shrink-0 [&_svg]:stroke-[1.8]"
+      activeProps={{
+        className: "border-input! bg-accent! text-foreground! [&_svg]:text-accent-foreground",
+        "aria-current": "page",
+      }}
     >
-      <span
-        className="w-3 font-mono text-xs text-muted-foreground/70 group-aria-[current=page]:text-accent-foreground"
-        aria-hidden="true"
-      >
-        ▸
-      </span>
+      {icon}
       <span className="truncate">{label}</span>
       {((count !== undefined && count > 0) || full) && (
         <span
-          className={cn(
-            "ml-auto font-mono text-xs",
-            full ? "text-warning uppercase" : "text-muted-foreground",
-          )}
+          className={cn("ml-auto text-[13px]", full ? "text-warning" : "text-muted-foreground")}
           title={full ? "The queue is full: no new grabs until downloads finish" : undefined}
         >
           {full ? "Full" : count}
@@ -326,7 +352,7 @@ function useNavCounts() {
   };
 }
 
-/** The sidebar's last line: what's downloading right now, as edge print. */
+/** At the foot of the sidebar: what's downloading right now. */
 function LiveCard() {
   const { data: queue } = useQuery({ ...queueQuery, refetchInterval: 15_000 });
   if (!queue) return null;
@@ -339,9 +365,9 @@ function LiveCard() {
   return (
     <Link
       to="/activity/queue"
-      className="flex min-h-11 flex-col justify-center font-mono text-xs text-muted-foreground hover:text-foreground"
+      className="flex min-h-11 flex-col justify-center text-[13px] text-muted-foreground hover:text-foreground"
     >
-      <span className="text-[13px] text-foreground">{formatSpeed(speed)}</span>
+      <span className="text-lg/6 font-semibold text-foreground">{formatSpeed(speed)}</span>
       <span>{text}</span>
     </Link>
   );
@@ -353,45 +379,25 @@ function formatSpeed(bytesPerSecond: number): string {
   return `${(bytesPerSecond / 1024 / 1024).toFixed(1)} MB/s`;
 }
 
-function TopBar({ pathname, onMenu }: { pathname: string; onMenu: () => void }) {
-  const here = whereAmI(pathname);
+/**
+ * Jump to and the account menu, at the right of the page's title. It floats
+ * (in the CSS sense), so a title sits beside it on the same line and whatever
+ * comes lower has the full width, with no room to reserve on each page.
+ */
+function Tools() {
   return (
-    <header className="sticky top-0 z-40 flex min-h-14 flex-wrap items-center gap-2.5 border-b bg-background px-4 py-2 md:px-7">
-      <Button variant="outline" className="md:hidden" aria-label="Open menu" onClick={onMenu}>
-        <span className="font-mono text-link" aria-hidden="true">
-          ▸
-        </span>
-        Menu
-      </Button>
-      <Logo className="size-6 md:hidden" />
-      {here && (
-        <nav
-          aria-label="Breadcrumb"
-          className="label-caps hidden min-w-0 flex-1 items-center gap-2 sm:flex"
-        >
-          {here.section && (
-            <>
-              <span>{here.section}</span>
-              <span aria-hidden="true">▸</span>
-            </>
-          )}
-          <span className="truncate text-foreground" aria-current="page">
-            {here.page}
-          </span>
-        </nav>
-      )}
+    <header className="relative z-10 float-right ml-3 flex gap-2.5">
       <button
         type="button"
         onClick={openJumpTo}
-        className="ml-auto flex min-h-11 min-w-0 flex-1 items-center gap-2.5 border border-input bg-background px-3 text-sm text-muted-foreground hover:text-foreground sm:max-w-72 sm:min-w-60 sm:flex-none"
+        className="flex size-11 items-center justify-center gap-2.5 rounded-lg border border-input bg-field text-sm text-muted-foreground hover:text-foreground xl:w-72 xl:justify-start xl:px-3.5"
       >
-        <Search className="size-4 shrink-0" aria-hidden="true" />
-        <span className="truncate">Jump to a page or movie</span>
-        <kbd className="ml-auto hidden font-mono text-xs sm:inline">
+        <Search className="size-[18px] shrink-0" aria-hidden="true" />
+        <span className="sr-only xl:not-sr-only xl:truncate">Jump to a page or movie</span>
+        <kbd className="ml-auto hidden font-sans text-xs xl:inline">
           {isMac() ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>
-      <ThemeFlip />
       <AccountMenu />
     </header>
   );
@@ -399,24 +405,10 @@ function TopBar({ pathname, onMenu }: { pathname: string; onMenu: () => void }) 
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** Switches between the light and dark version of the look. */
-function ThemeFlip() {
-  const { resolved, update } = useAppearance();
-  const dark = themes.find((t) => t.id === resolved)?.dark ?? true;
-  return (
-    <Button
-      variant="tile"
-      size="icon"
-      aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"}
-      onClick={() => update({ theme: dark ? "light" : "dark" })}
-    >
-      {dark ? <Sun /> : <Moon />}
-    </Button>
-  );
-}
-
 function AccountMenu() {
   const { data: auth } = useAuthState();
+  const { resolved, update } = useAppearance();
+  const dark = themes.find((t) => t.id === resolved)?.dark ?? true;
   const [pwOpen, setPwOpen] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -443,9 +435,9 @@ function AccountMenu() {
           <button
             type="button"
             aria-label="Account menu"
-            className="flex min-h-11 items-center gap-2 border border-input py-1 pr-3 pl-1 text-sm font-medium hover:bg-muted"
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-input bg-muted p-1 text-sm font-semibold hover:bg-accent sm:pr-3"
           >
-            <span className="grid size-8 place-items-center bg-accent font-mono font-medium text-accent-foreground uppercase">
+            <span className="grid size-[34px] place-items-center rounded-[10px] bg-accent text-accent-foreground uppercase">
               {who.slice(0, 1) || "?"}
             </span>
             <span className="hidden sm:inline">{who}</span>
@@ -458,6 +450,10 @@ function AccountMenu() {
           <DropdownMenuItem onSelect={() => navigate({ to: "/settings/general" })}>
             <Palette />
             Appearance
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => update({ theme: dark ? "light" : "dark" })}>
+            {dark ? <Sun /> : <Moon />}
+            {dark ? "Use the light theme" : "Use the dark theme"}
           </DropdownMenuItem>
           {user && (
             <>

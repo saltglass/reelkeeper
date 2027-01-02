@@ -1,0 +1,139 @@
+/* The pictures behind every page (components/Background.tsx). All still. */
+/* Strengths are set so page text that sits straight on a picture, outside
+   any panel, still reads at 4.5:1. */
+.scene {
+  opacity: 0.75;
+}
+:is([data-background="artwork"], [data-background="wall"], [data-background="amber"]) .scene {
+  opacity: 0.6;
+}
+@media (max-width: 1023px) {
+  /* The beam's bright end falls behind the title there. */
+  [data-background="beam"] .scene {
+    opacity: 0.5;
+  }
+}
+[data-theme="light"] .scene {
+  opacity: 0.6;
+}
+[data-theme="light"]:is(
+    [data-background="artwork"],
+    [data-background="violet"],
+    [data-background="amber"]
+  )
+  .scene {
+  opacity: 0.35;
+}
+[data-theme="light"]:is([data-background="wall"], [data-background="still"]) .scene {
+  opacity: 0.42;
+}
+.scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* A trace of grain, so wide soft gradients don't show bands. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The beam's and the film reel's colours. The Custom theme sets these names on
+   <html> in its own accent (lib/color.ts). */
+:root {
+  --beam-near: #fff0d2;
+  --beam-mid: #ffd596;
+  --beam-far: #e8964a;
+  --beam-dust: #fff3dc;
+  --reel-glow: #f0a04b;
+  --reel-line: #ffc98c;
+}
+/* On the pale ground light can't be lighter, so the beam is warmer instead. */
+[data-theme="light"] {
+  --beam-near: #ffb65c;
+  --beam-mid: #f9a94e;
+  --beam-far: #ffb65c;
+  --beam-dust: #b9731f;
+  --reel-line: #a8621a;
+}
+
+.reel-glow stop {
+  stop-color: var(--reel-glow);
+}
+.beam-light stop {
+  stop-color: var(--beam-near);
+  stop-opacity: 0.95;
+}
+.beam-light stop:nth-child(2) {
+  stop-color: var(--beam-mid);
+  stop-opacity: 0.5;
+}
+.beam-light stop:nth-child(3) {
+  stop-color: var(--beam-far);
+  stop-opacity: 0.06;
+}
+.beam-dust {
+  fill: var(--beam-dust);
+}
+[data-theme="light"] .beam-light stop:nth-child(3) {
+  stop-opacity: 0.12;
+}
+
+.reel-lines {
+  stroke: var(--reel-line);
+  stroke-opacity: 0.6;
+}
+
+.scene-glow {
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(100px) saturate(1.95);
+}
+
+.scene-wall {
+  position: absolute;
+  inset: -22vh -12vw;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  align-content: center;
+  gap: 20px;
+  transform: rotate(-9deg);
+}
+.scene-wall b {
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  background-position: center;
+  background-size: cover;
+}
+.scene-wall b:nth-child(even) {
+  transform: translateY(38%);
+}
+@media (max-width: 1023px) {
+  .scene-wall {
+    inset: -10vh -60vw;
+  }
+}
+.scene-still {
+  position: absolute;
+  inset: -20px;
+  background-position: center 30%;
+  background-size: cover;
+  filter: blur(3px) saturate(1.15);
+}
+.scene-shade {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background) 50%, transparent);
+}
+.scene-shade-still {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--background) 25%, transparent),
+    color-mix(in srgb, var(--background) 80%, transparent)
+  );
+}

@@ -152,27 +152,21 @@ export function QueuePage() {
               for what Reelkeeper has done lately.
             </Card>
           ) : (
-            <div className="film">
-              <p className="edge-print flex justify-between pb-1" aria-hidden="true">
-                <span>Reelkeeper 5063</span>
-                <span>Queue</span>
-              </p>
-              <ul>
-                {rows.map(({ item, leaving }, i) => (
-                  <QueueRow
-                    key={item.id}
-                    item={item}
-                    clientName={rowClient(item, data)}
-                    index={i}
-                    leaving={leaving}
-                    poster={
-                      item.movie ? posters.get(posterKey(item.mediaType, item.movie.id)) : undefined
-                    }
-                    onRemove={() => setRemoving({ item, index: i })}
-                  />
-                ))}
-              </ul>
-            </div>
+            <ul className="glass glass-long overflow-hidden">
+              {rows.map(({ item, leaving }, i) => (
+                <QueueRow
+                  key={item.id}
+                  item={item}
+                  clientName={rowClient(item, data)}
+                  index={i}
+                  leaving={leaving}
+                  poster={
+                    item.movie ? posters.get(posterKey(item.mediaType, item.movie.id)) : undefined
+                  }
+                  onRemove={() => setRemoving({ item, index: i })}
+                />
+              ))}
+            </ul>
           )}
         </div>
       )}
@@ -255,15 +249,11 @@ function QueueRow({
   return (
     <li
       className={cn(
-        "q-row grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3 border-t px-1 py-4 sm:grid-cols-[2rem_2.75rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-2",
+        "q-row grid grid-cols-[minmax(0,1fr)] items-start gap-x-4 gap-y-3 border-t px-4 py-4 first:border-t-0 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:px-5",
         leaving ? "row-leave" : "animate-rise",
       )}
       style={leaving ? undefined : riseStyle(index)}
     >
-      {/* The frame number, as printed along the film's edge. */}
-      <span className="edge-print pt-0.5 text-[13px]" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")}
-      </span>
       <PosterThumb path={poster} className="hidden sm:block" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -363,12 +353,7 @@ function QueueRow({
           </p>
         )}
       </div>
-      <div
-        className={cn(
-          "col-start-2 flex flex-wrap gap-2 sm:col-start-auto",
-          !symbols && "sm:flex-col",
-        )}
-      >
+      <div className={cn("flex flex-wrap gap-2", !symbols && "sm:flex-col")}>
         {failed && (
           <RowButton
             symbols={symbols}
@@ -422,13 +407,6 @@ function QueueRow({
 }
 
 /**
- * On a desktop in a dark theme the row buttons' 1px border nearly vanished at
- * the rounded corners (on a 1080p screen). 2px: on a normal-density screen browsers
- * round 1.5px down to 1px, so anything between does nothing there.
- */
-const rowBorder = "sm:dark:border-2";
-
-/**
  * One of a row's buttons: the word, or (when symbols are on) an icon that
  * keeps the word as its name and tooltip. While its action runs the word
  * becomes `pendingLabel`, and the icon turns into a spinner.
@@ -459,14 +437,7 @@ function RowButton({
 }) {
   if (!symbols)
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        className={rowBorder}
-        disabled={disabled}
-        title={title}
-        onClick={onClick}
-      >
+      <Button variant="outline" size="sm" disabled={disabled} title={title} onClick={onClick}>
         {pending ? pendingLabel : label}
       </Button>
     );
@@ -474,7 +445,6 @@ function RowButton({
     <Button
       variant="tile"
       size="icon"
-      className={rowBorder}
       disabled={disabled}
       aria-label={pending ? pendingLabel : label}
       title={symbolTitle}

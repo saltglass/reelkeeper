@@ -65,20 +65,26 @@ func searchJobs(t *testing.T, a *app) []string {
 	return out
 }
 
-func TestSearchOnAddAndManualSearch(t *testing.T) {
+func TestSearchWhenMonitoredAndManualSearch(t *testing.T) {
 	storetest.Each(t, func(t *testing.T, db *store.Store) {
 		a := newApp(t, db, "")
 		a.setup()
 		root := addMovieFixture(t, a)
-		add := fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d}`, root)
 
-		// Dry run (the default): adding a monitored movie queues a search.
-		r := a.do("POST", "/api/v1/movies", add)
+		// Dry run (the default): monitoring a movie queues a search.
+		r := a.addMovie(root, false)
 		if r.status != 200 {
 			t.Fatalf("add: %d %s", r.status, r.raw)
 		}
 		movieID := int64(r.body["id"].(float64))
 		versionID := int64(r.body["versions"].([]any)[0].(map[string]any)["id"].(float64))
+		if got := searchJobs(t, a); len(got) != 0 {
+			t.Fatalf("an unmonitored movie queued a search: %v", got)
+		}
+		path := fmt.Sprintf("/api/v1/movies/%d/versions/%d", movieID, versionID)
+		if r := a.do("PATCH", path, `{"monitored":true}`); r.status != 204 {
+			t.Fatalf("monitor: %d %s", r.status, r.raw)
+		}
 		got := searchJobs(t, a)
 		want := fmt.Sprintf(`{"versionId":%d,"trigger":"added"}`, versionID)
 		if len(got) != 1 || got[0] != want {
@@ -87,7 +93,6 @@ func TestSearchOnAddAndManualSearch(t *testing.T) {
 
 		// Un-monitoring and monitoring again searches again (the first job
 		// is still queued, so it is reused: still one job).
-		path := fmt.Sprintf("/api/v1/movies/%d/versions/%d", movieID, versionID)
 		if r := a.do("PATCH", path, `{"monitored":false}`); r.status != 204 {
 			t.Fatalf("unmonitor: %d %s", r.status, r.raw)
 		}
@@ -112,7 +117,7 @@ func TestSearchOnAddAndManualSearch(t *testing.T) {
 	})
 }
 
-func TestNoSearchOnAddWhenOff(t *testing.T) {
+func TestNoSearchWhenMonitoredWhileOff(t *testing.T) {
 	db := storetest.Open(t, store.SQLite)
 	a := newApp(t, db, "")
 	a.setup()
@@ -120,16 +125,19 @@ func TestNoSearchOnAddWhenOff(t *testing.T) {
 	if r := a.do("PUT", "/api/v1/settings/grabbing", `{"mode":"off","queueLimit":0,"minSeeders":1}`); r.status != 200 {
 		t.Fatal(r.raw)
 	}
-	r := a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d}`, root))
+	r := a.addMovie(root, false)
 	if r.status != 200 {
 		t.Fatalf("add: %d %s", r.status, r.raw)
+	}
+	movieID := int64(r.body["id"].(float64))
+	versionID := int64(r.body["versions"].([]any)[0].(map[string]any)["id"].(float64))
+	if r := a.do("PATCH", fmt.Sprintf("/api/v1/movies/%d/versions/%d", movieID, versionID), `{"monitored":true}`); r.status != 204 {
+		t.Fatalf("monitor: %d %s", r.status, r.raw)
 	}
 	if got := searchJobs(t, a); len(got) != 0 {
 		t.Errorf("Off should not queue a search, got %v", got)
 	}
 	// A manual search still works while Off.
-	movieID := int64(r.body["id"].(float64))
-	versionID := int64(r.body["versions"].([]any)[0].(map[string]any)["id"].(float64))
 	if r := a.do("POST", fmt.Sprintf("/api/v1/movies/%d/versions/%d/search", movieID, versionID), ""); r.status != 200 {
 		t.Errorf("manual search while off: %d %s", r.status, r.raw)
 	}
@@ -139,7 +147,7 @@ func TestNoSearchOnAddWhenOff(t *testing.T) {
 		t.Fatalf("remove: %d %s", r.status, r.raw)
 	}
 	before := len(searchJobs(t, a))
-	a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d,"monitored":false}`, root))
+	a.addMovie(root, false)
 	if n := len(searchJobs(t, a)); n != before {
 		t.Errorf("unmonitored add queued a search")
 	}
@@ -150,7 +158,7 @@ func TestHistoryAPI(t *testing.T) {
 	a := newApp(t, db, "")
 	a.setup()
 	root := addMovieFixture(t, a)
-	r := a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d,"monitored":false}`, root))
+	r := a.addMovie(root, false)
 	if r.status != 200 {
 		t.Fatalf("add: %d %s", r.status, r.raw)
 	}

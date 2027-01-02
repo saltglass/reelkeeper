@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CircleAlert, Film, LayoutGrid, List, Plus, Search } from "lucide-react";
+import { CircleAlert, Film, LayoutGrid, List, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DevelopImg } from "@/components/DevelopImg";
-import { frameNumber, PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
+import { PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
 import { QualityLabel } from "@/components/QualityLabel";
 import { SummaryLine } from "@/components/SummaryLine";
 import { Alert } from "@/components/ui/alert";
@@ -26,7 +26,6 @@ import { tmdbImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { PosterCheck, type Selection, SelectionBar, useSelection } from "../library/BulkEdit";
 import { PageHeader } from "../PageHeader";
-import { AddMovieDialog } from "./AddMovieDialog";
 
 type Sort = "title" | "year" | "added" | "size";
 type Filter =
@@ -68,7 +67,6 @@ export function MoviesPage() {
   const [view, setViewState] = useState<"posters" | "table">(() =>
     read("reelkeeper-movies-view", "posters"),
   );
-  const [adding, setAdding] = useState(false);
   const sel = useSelection();
   const { deleted, kept } = useSearch({ from: "/app/movies" });
   const navigate = useNavigate();
@@ -173,15 +171,7 @@ export function MoviesPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Movies"
-        description="Everything Reelkeeper keeps and watches for."
-        actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> Add movie
-          </Button>
-        }
-      />
+      <PageHeader title="Movies" description="Everything Reelkeeper keeps and watches for." />
 
       <div className="space-y-4">
         {deleted && (
@@ -289,10 +279,10 @@ export function MoviesPage() {
               aria-pressed={filter === c.value}
               onClick={() => setFilter(c.value)}
               className={cn(
-                "inline-flex min-h-9 cursor-pointer items-center gap-1.5 border px-3.5 text-sm font-medium transition-[background-color,border-color,transform] duration-[calc(200ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-px active:scale-95",
+                "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors duration-[calc(160ms*var(--m))]",
                 filter === c.value
-                  ? "border-primary/55 bg-accent text-accent-foreground"
-                  : "bg-card hover:border-input",
+                  ? "border-ring/60 bg-accent text-accent-foreground"
+                  : "border-input bg-muted hover:bg-accent",
               )}
             >
               {c.label}
@@ -342,27 +332,31 @@ export function MoviesPage() {
       <p className="mt-6 text-sm text-muted-foreground">
         {shown.length} of {all.length} movies
       </p>
-
-      <AddMovieDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 }
 
-/** A poster frame. Keyboard focus and selection draw the grease pencil. */
-const posterTile = "grease group relative block aspect-[2/3] bg-muted text-white";
+const posterTile = "poster";
 
-const selectClass = "min-h-11 border border-input bg-background px-3 text-sm focus:border-ring";
+const selectClass =
+  "min-h-11 rounded-lg border border-input bg-field px-3 text-sm focus:border-ring";
 
-function VersionBadges({ m }: { m: MovieSummary }) {
+/** Each version's label. In the poster grid the ones with files sit on the
+ * poster ("onDisk") and the others under it ("absent"). */
+function VersionBadges({ m, only }: { m: MovieSummary; only?: "onDisk" | "absent" }) {
   // What labels show is chosen in Settings → General. Until that loads,
   // nothing is shown (rather than briefly the wrong thing); if it can't
   // load, the defaults are used.
   const labels = useQuery(labelSettingsQuery);
   const parts = labels.data?.parts ?? (labels.isError ? defaultLabelParts : undefined);
   if (!parts) return null;
+  const versions = m.versions.filter(
+    (v) => !only || (only === "absent") === (v.files === 0 && v.missing === 0),
+  );
+  if (versions.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {m.versions.map((v) => {
+    <div className="flex flex-wrap gap-1.5">
+      {versions.map((v) => {
         const pieces =
           v.files === 0
             ? [parts.includes("profile") ? v.profileName : "", "not on disk"].filter(Boolean)
@@ -372,7 +366,7 @@ function VersionBadges({ m }: { m: MovieSummary }) {
         return (
           <QualityLabel
             key={v.id}
-            variant={v.missing > 0 ? "warning" : v.files === 0 ? "neutral" : "info"}
+            variant={v.missing > 0 ? "warning" : "neutral"}
             title={v.missing > 0 ? `${v.missing} file(s) missing` : undefined}
           >
             {v.missing > 0 && <CircleAlert className="size-3" />}
@@ -404,7 +398,7 @@ function statusOf(m: MovieSummary, progress: number | undefined): Status {
 }
 
 const toneColor: Record<Status["tone"], string> = {
-  ok: "text-edge",
+  ok: "text-success",
   warn: "text-warning",
   live: "text-downloading",
   idle: "text-muted-foreground",
@@ -422,14 +416,14 @@ function PosterGrid({
   const titles = usePosterTitles();
   return (
     <NearScreen>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(166px,1fr))]">
-        {movies.map((m, i) => {
+      <ul className="glass glass-long grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-x-3.5 gap-y-5 p-4 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-x-[18px] sm:gap-y-6 sm:p-[22px]">
+        {movies.map((m) => {
           const progress = downloading.get(m.id);
           const status = statusOf(m, progress);
-          // Wanted titles are not exposed yet: their artwork is greyed out.
+          // Wanted titles are not on disk yet: their artwork is greyed out.
           const unexposed = status.tone === "idle";
           return (
-            <NearItem key={m.id} className="poster-item film-cell animate-rise flex flex-col gap-2">
+            <NearItem key={m.id} className="poster-item animate-rise flex flex-col gap-2.5">
               {(near) => {
                 const body = (
                   <>
@@ -450,10 +444,10 @@ function PosterGrid({
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={Math.round(progress * 100)}
-                        className="absolute inset-x-0 bottom-0 h-1.5 bg-black/60"
+                        className="absolute inset-x-3 bottom-3 h-2 overflow-hidden rounded-full bg-black/70"
                       >
                         <i
-                          className="block h-full bg-frame-lit [mask:repeating-linear-gradient(90deg,#000_0_8px,transparent_8px_10px)]"
+                          className="block h-full rounded-full bg-linear-to-r from-[#4f8fd2] to-[#9ac8fa]"
                           style={{ width: `${Math.round(progress * 100)}%` }}
                         />
                       </span>
@@ -462,39 +456,44 @@ function PosterGrid({
                 );
                 return (
                   <>
-                    {sel.selecting ? (
-                      <button
-                        type="button"
-                        aria-pressed={sel.selected.has(m.id)}
-                        aria-label={`${m.title} (${m.year})`}
-                        onClick={() => sel.toggle(m.id)}
-                        data-selected={sel.selected.has(m.id)}
-                        className={cn(
-                          posterTile,
-                          "w-full cursor-pointer text-left",
-                          unexposed && "unexposed",
-                        )}
-                      >
-                        {body}
-                        <PosterCheck checked={sel.selected.has(m.id)} />
-                      </button>
-                    ) : (
-                      <Link
-                        to="/movies/$id"
-                        params={{ id: String(m.id) }}
-                        className={cn(posterTile, unexposed && "unexposed")}
-                      >
-                        {body}
-                      </Link>
-                    )}
-                    <p className={cn("edge-print truncate", toneColor[status.tone])}>
-                      <span className="text-edge">{frameNumber(i)} ▸</span> {m.year || "—"} ·{" "}
-                      {progress !== undefined ? `${Math.round(progress * 100)}%` : status.label}
-                    </p>
-                    {titles && (
-                      <PosterCaption to="/movies/$id" id={m.id} title={m.title} year={m.year} />
-                    )}
-                    <VersionBadges m={m} />
+                    <div className="relative">
+                      {sel.selecting ? (
+                        <button
+                          type="button"
+                          aria-pressed={sel.selected.has(m.id)}
+                          aria-label={`${m.title} (${m.year})`}
+                          onClick={() => sel.toggle(m.id)}
+                          data-selected={sel.selected.has(m.id)}
+                          className={cn(
+                            posterTile,
+                            "w-full cursor-pointer text-left",
+                            unexposed && "unexposed",
+                          )}
+                        >
+                          {body}
+                          <PosterCheck checked={sel.selected.has(m.id)} />
+                        </button>
+                      ) : (
+                        <Link
+                          to="/movies/$id"
+                          params={{ id: String(m.id) }}
+                          className={cn(posterTile, unexposed && "unexposed")}
+                        >
+                          {body}
+                        </Link>
+                      )}
+                      <div className={cn("poster-tags", progress !== undefined && "bottom-7")}>
+                        <VersionBadges m={m} only="onDisk" />
+                      </div>
+                    </div>
+                    <div>
+                      {titles && <PosterCaption to="/movies/$id" id={m.id} title={m.title} />}
+                      <p className={cn("truncate text-[13px] font-medium", toneColor[status.tone])}>
+                        <span className="text-muted-foreground">{m.year || "—"} ·</span>{" "}
+                        {progress !== undefined ? `${Math.round(progress * 100)}%` : status.label}
+                      </p>
+                    </div>
+                    <VersionBadges m={m} only="absent" />
                   </>
                 );
               }}
@@ -516,30 +515,32 @@ function MovieTable({
   sel: Selection;
 }) {
   return (
-    // The table sits on a strip of film; each row starts with its frame number.
-    <div className="film animate-rise overflow-x-auto">
+    <div className="glass glass-long overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="label-caps border-b text-left">
+        <thead className="border-b text-left text-[13px] text-muted-foreground">
           <tr>
             {sel.selecting && (
               <th className="w-10 px-3 py-2">
                 <span className="sr-only">Selected</span>
               </th>
             )}
-            <th className="w-12 px-3 py-2 font-normal">
-              <span className="sr-only">Frame</span>
-            </th>
-            <th className="px-3 py-2 font-normal">Title</th>
-            <th className="px-3 py-2 font-normal">Year</th>
-            <th className="px-3 py-2 font-normal">Versions</th>
-            <th className="hidden px-3 py-2 text-right font-normal sm:table-cell">Size</th>
+            <th className="px-4 py-3 font-medium">Title</th>
+            <th className="px-4 py-3 font-medium">Year</th>
+            <th className="px-4 py-3 font-medium">Versions</th>
+            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Size</th>
           </tr>
         </thead>
         <tbody className="divide-y">
-          {movies.map((m, i) => (
-            <tr key={m.id} className="hover:bg-muted/50">
+          {movies.map((m) => (
+            <tr
+              key={m.id}
+              className={cn(
+                "hover:bg-muted/50",
+                sel.selecting && sel.selected.has(m.id) && "row-selected",
+              )}
+            >
               {sel.selecting && (
-                <td className="px-3 py-3">
+                <td className="px-4 py-3">
                   <input
                     type="checkbox"
                     className="size-4"
@@ -549,16 +550,11 @@ function MovieTable({
                   />
                 </td>
               )}
-              <td className="edge-print px-3 py-3 align-top">{frameNumber(i)}</td>
-              {/* A selected row gets the grease-pencil loop around its title. */}
-              <td
-                className="grease grease-row px-3 py-3"
-                data-selected={sel.selecting && sel.selected.has(m.id)}
-              >
+              <td className="px-4 py-3">
                 <Link
                   to="/movies/$id"
                   params={{ id: String(m.id) }}
-                  className="font-medium hover:underline"
+                  className="text-[15px] font-semibold hover:underline"
                 >
                   {m.title}
                 </Link>
@@ -568,13 +564,11 @@ function MovieTable({
                   </Badge>
                 )}
               </td>
-              <td className="px-3 py-3 font-mono text-[13px] text-muted-foreground">
-                {m.year || "—"}
-              </td>
-              <td className="px-3 py-3">
+              <td className="px-4 py-3 text-muted-foreground">{m.year || "—"}</td>
+              <td className="px-4 py-3">
                 <VersionBadges m={m} />
               </td>
-              <td className="hidden px-3 py-3 text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground sm:table-cell">
+              <td className="hidden px-4 py-3 text-right whitespace-nowrap text-muted-foreground sm:table-cell">
                 {totalSize(m) > 0 ? formatBytes(totalSize(m)) : "—"}
               </td>
             </tr>

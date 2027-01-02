@@ -195,9 +195,7 @@ export function HomePage() {
 
       {settingUp && steps ? (
         <Card className="mb-6 animate-rise p-5">
-          <h2 className="mb-1 font-condensed text-xl font-semibold tracking-[0.03em] uppercase">
-            Finish setting up
-          </h2>
+          <h2 className="mb-1 text-[17px] font-semibold">Finish setting up</h2>
           <p className="mb-3 text-sm text-muted-foreground">
             Three steps and Reelkeeper can find, download and organize on its own.
           </p>
@@ -207,12 +205,15 @@ export function HomePage() {
                 <Link
                   to={s.to}
                   aria-label={`${s.done ? "Done" : "To do"}: ${s.text}`}
-                  className="flex min-h-10 items-center gap-3 rounded-md px-2 text-sm hover:bg-muted"
+                  className="flex min-h-10 items-center gap-3 rounded-md px-2 text-[15px] hover:bg-muted"
                 >
                   {s.done ? (
                     <CircleCheck className="size-5 text-success" aria-hidden="true" />
                   ) : (
-                    <span className="size-5 border-2 border-input" aria-hidden="true" />
+                    <span
+                      className="size-5 rounded-full border-2 border-input"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className={cn(s.done && "text-muted-foreground line-through")}>
                     {s.text}
@@ -233,7 +234,7 @@ export function HomePage() {
               </p>
             ) : (
               <>
-                <h2 className="border-b px-5 py-3 font-condensed text-xl font-semibold tracking-[0.03em] uppercase">
+                <h2 className="border-b px-5 py-3 text-[17px] font-semibold">
                   Needs your attention
                 </h2>
                 <ul className="divide-y">
@@ -259,8 +260,8 @@ export function HomePage() {
 
       <SummaryLine items={numbers.map((x) => ({ label: x.label, n: x.n, to: x.to }))} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="home-now" className="min-w-0 space-y-6">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section aria-labelledby="home-now" className="min-w-0 space-y-5">
           <h2 id="home-now" className="sr-only">
             Happening now
           </h2>
@@ -285,9 +286,7 @@ function Panel({
   return (
     <Card className="animate-rise overflow-hidden">
       <div className="flex items-center gap-2 border-b px-5 py-3">
-        <h3 className="font-condensed text-xl font-semibold tracking-[0.03em] uppercase">
-          {title}
-        </h3>
+        <h3 className="text-[17px] font-semibold">{title}</h3>
         {link && (
           <Link to={link.to} className="ml-auto text-sm text-link hover:underline">
             {link.text}
@@ -446,10 +445,7 @@ function ComingUp({ summary }: { summary?: Summary }) {
     <section aria-labelledby="home-coming" className="min-w-0">
       <Card className="animate-rise overflow-hidden">
         <div className="border-b px-5 py-3">
-          <h2
-            id="home-coming"
-            className="font-condensed text-xl font-semibold tracking-[0.03em] uppercase"
-          >
+          <h2 id="home-coming" className="text-[17px] font-semibold">
             Coming up this week
           </h2>
         </div>

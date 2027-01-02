@@ -95,7 +95,7 @@ export function TestReleaseCard({ profileId }: { profileId: number }) {
               </span>
             </div>
             {r.rejections.length > 0 && (
-              <ul className="list-disc space-y-1 rounded-lg border bg-background py-3 pr-3 pl-8 text-sm">
+              <ul className="list-disc space-y-1 rounded-lg border bg-field py-3 pr-3 pl-8 text-sm">
                 {r.rejections.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
@@ -116,7 +116,7 @@ export function TestReleaseCard({ profileId }: { profileId: number }) {
             )}
             <div className="text-sm">
               <div className="font-medium">What Reelkeeper read from the name</div>
-              <dl className="mt-2 space-y-1 rounded-lg border bg-background p-3">
+              <dl className="mt-2 space-y-1 rounded-lg border bg-field p-3">
                 <Read label="Title" value={r.parsed.title} />
                 <Read label="Year" value={r.parsed.year ? String(r.parsed.year) : ""} />
                 <Read

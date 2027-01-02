@@ -43,7 +43,7 @@ const sortLabels: Record<Sort, string> = {
 };
 
 const selectClass =
-  "min-h-10 rounded-lg border border-input bg-card px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
+  "min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
 
 // The tab and filters are remembered in this browser, like the other lists.
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
@@ -272,9 +272,9 @@ export function WantedPage() {
                   : "No movies below their profile's target quality."}
             </Card>
           ) : (
-            // Wanted titles sit on film, not exposed yet: their posters are greyed.
-            <div className="film">
-              <div className="flex min-h-11 items-center gap-3 border-b px-1 text-sm sm:px-2">
+            // Not on disk yet, so their posters are greyed.
+            <div className="glass glass-long overflow-hidden">
+              <div className="flex min-h-11 items-center gap-3 border-b px-4 text-sm sm:px-5">
                 <input
                   type="checkbox"
                   id="wanted-all"
@@ -308,7 +308,7 @@ export function WantedPage() {
             <Card
               role="region"
               aria-label="Actions for the selected rows"
-              className="sticky bottom-4 z-30 mt-4 flex flex-wrap items-center gap-2 px-4 py-3 shadow-lg"
+              className="glass-pop sticky bottom-[calc(1rem+var(--dock))] z-30 mt-4 flex flex-wrap items-center gap-2 px-4 py-3"
             >
               <b className="mr-auto text-sm tabular-nums">{chosen.length} selected</b>
               <Button
@@ -386,7 +386,7 @@ function WantedRow({
   const name = isShow ? `${it.title}, ${seasonName.toLowerCase()}` : it.title;
   return (
     <li
-      className="q-row unexposed animate-rise grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 border-b px-1 py-4 last:border-b-0 sm:grid-cols-[auto_2.75rem_minmax(0,1fr)_auto] sm:px-2"
+      className="q-row unexposed animate-rise grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 border-b px-4 py-4 last:border-b-0 sm:grid-cols-[auto_2.75rem_minmax(0,1fr)_auto] sm:px-5"
       style={riseStyle(index)}
     >
       <input

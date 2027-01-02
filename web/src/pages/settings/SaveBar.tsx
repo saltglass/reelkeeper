@@ -46,7 +46,7 @@ export function SaveBar({
       {(dirty || saving) && (
         <div
           role="status"
-          className="animate-bar-up fixed inset-x-4 bottom-4 z-[55] mx-auto flex max-w-fit items-center gap-3 rounded-xl border border-primary/45 bg-card py-2 pr-2 pl-4 shadow-md sm:bottom-6"
+          className="animate-bar-up fixed inset-x-4 bottom-[calc(1rem+var(--dock))] z-[55] lg:left-[290px] mx-auto flex max-w-fit items-center gap-3 glass-pop rounded-xl border-primary/45 py-2 pr-2 pl-4"
         >
           <span className="ping-dot text-warning" aria-hidden="true" />
           <span className="text-sm font-medium">You have unsaved changes</span>
@@ -61,7 +61,7 @@ export function SaveBar({
       {showSaved && !dirty && !saving && (
         <div
           role="status"
-          className="animate-bar-up fixed inset-x-4 bottom-4 z-[55] mx-auto flex max-w-fit items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm font-medium text-success shadow-md sm:bottom-6"
+          className="animate-bar-up fixed inset-x-4 bottom-[calc(1rem+var(--dock))] z-[55] lg:left-[290px] mx-auto flex max-w-fit items-center gap-2 glass-pop rounded-xl px-4 py-3 text-sm font-medium text-success"
         >
           Saved
         </div>

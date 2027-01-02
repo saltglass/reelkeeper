@@ -63,30 +63,6 @@ func (h *Handlers) GetSeries(w http.ResponseWriter, r *http.Request, id int64) {
 	writeJSON(w, http.StatusOK, h.seriesDetail(r.Context(), d))
 }
 
-// AddSeries adds a series by TMDB ID.
-func (h *Handlers) AddSeries(w http.ResponseWriter, r *http.Request) {
-	var body gen.AddSeriesJSONRequestBody
-	if !decode(w, r, &body) {
-		return
-	}
-	monitored := body.Monitored == nil || *body.Monitored
-	d, err := h.Library.AddSeries(r.Context(), body.TmdbId, body.ProfileId, body.RootFolderId, monitored)
-	if errors.Is(err, library.ErrInUse) {
-		writeError(w, http.StatusConflict, "in_library", "That series is already in the library with this profile.", nil)
-		return
-	}
-	if err != nil {
-		h.writeLibraryError(w, r, err)
-		return
-	}
-	for _, v := range d.Versions {
-		if v.ProfileID == body.ProfileId {
-			h.searchOnAddTV(r.Context(), v.ID)
-		}
-	}
-	writeJSON(w, http.StatusOK, h.seriesDetail(r.Context(), d))
-}
-
 // LookupSeries searches TMDB for series.
 func (h *Handlers) LookupSeries(w http.ResponseWriter, r *http.Request, params gen.LookupSeriesParams) {
 	res, err := h.Library.LookupSeries(r.Context(), params.Q)

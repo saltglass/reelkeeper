@@ -68,8 +68,10 @@ export function PosterCheck({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        "absolute top-2.5 right-2.5 grid size-6 place-items-center border-2 border-white shadow-md",
-        checked ? "bg-primary text-primary-foreground" : "bg-black/40",
+        "absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-[9px] border-2",
+        checked
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-white/70 bg-black/60",
       )}
     >
       {checked && <Check className="size-4" strokeWidth={3} />}
@@ -100,7 +102,7 @@ export function SelectionBar({
       <Card
         role="region"
         aria-label={`Change the selected ${kind === "movie" ? "movies" : "shows"}`}
-        className="sticky bottom-4 z-30 mt-4 flex flex-wrap items-center gap-2 px-4 py-3 shadow-lg"
+        className="glass-pop sticky bottom-[calc(1rem+var(--dock))] z-30 mt-4 flex flex-wrap items-center gap-2 px-4 py-3"
       >
         <b className="text-sm tabular-nums">{chosen.length} selected</b>
         <Button
@@ -306,7 +308,7 @@ export function BulkEditDialog({
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Which versions</span>
             <select
-              className="min-h-10 rounded-lg border border-input bg-card px-3 text-sm"
+              className="min-h-11 rounded-lg border border-input bg-field px-3 text-sm"
               value={profile}
               onChange={(e) => setProfile(Number(e.target.value))}
             >

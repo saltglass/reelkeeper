@@ -8,6 +8,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
+import { Background } from "@/components/Background";
 import { authStateQuery } from "@/hooks/auth";
 import { urlBase } from "@/lib/utils";
 import { CleanupPage } from "@/pages/activity/CleanupPage";
@@ -42,7 +43,12 @@ import { WantedPage } from "@/pages/wanted/WantedPage";
 type Context = { queryClient: QueryClient };
 
 const rootRoute = createRootRouteWithContext<Context>()({
-  component: Outlet,
+  component: () => (
+    <>
+      <Background />
+      <Outlet />
+    </>
+  ),
   notFoundComponent: NotFoundPage,
 });
 

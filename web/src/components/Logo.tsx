@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Reelkeeper mark: a strip of film that ends as a bookmark, in one
- * colour (--logo, orange in the dark theme). The browser icon is a fixed copy
+ * colour (--logo, orange unless the theme changes it). The browser icon is a fixed copy
  * in public/brand/reelkeeper.svg.
  */
 export function Logo({ className }: { className?: string }) {

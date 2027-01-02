@@ -1,35 +1,35 @@
 /* Styles for the redesigned activity pages (animations and effects Tailwind classes cannot express). Durations scale with --m (motion setting). */
 
 /* ---- Queue ---- */
-/* Progress as a strip of frames that light up as the download fills
-   (static: no shimmer, so a long queue costs nothing to draw). */
+/* Static: no shimmer, so a long queue costs nothing to draw. */
 .q-bar {
-  height: 14px;
+  height: 8px;
+  border-radius: 9px;
   background: var(--muted);
   overflow: hidden;
   position: relative;
   margin-top: 12px;
 }
-.q-fill {
+.q-fill,
+.q-indet {
   height: 100%;
-  background: var(--frame-lit);
-  mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 15px);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4f8fd2, #9ac8fa);
+}
+.q-fill {
   transition: width calc(900ms * var(--m)) linear;
 }
 .q-fill.warn {
   background: var(--warning);
 }
 .q-fill.done {
-  background: var(--edge);
+  background: var(--success);
 }
 .q-indet {
   position: absolute;
   top: 0;
-  bottom: 0;
   left: 0;
   width: 30%;
-  background: var(--frame-lit);
-  mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 15px);
   animation: q-indet calc(1.5s * var(--m)) ease-in-out infinite;
 }
 @keyframes q-indet {
@@ -48,15 +48,14 @@
 }
 
 /* ---- History timeline ---- */
-/* History: a vertical strip of film, one square marker per event, events
-   separated by hairlines. Static: nothing moves on hover. */
+/* One rounded marker per event on a line, events separated by hairlines. */
 .tl {
   position: relative;
 }
 .tl::before {
   content: "";
   position: absolute;
-  left: calc(22px + 19px);
+  left: calc(1.25rem + 19px);
   top: 26px;
   bottom: 26px;
   width: 1px;
@@ -67,7 +66,9 @@
   height: 40px;
   display: grid;
   place-items: center;
-  background: var(--film);
+  border-radius: 13px;
+  /* Solid, so the line doesn't show through it. */
+  background: color-mix(in srgb, var(--foreground) 11%, var(--background));
   border: 1px solid var(--border);
   position: relative;
   z-index: 1;
@@ -93,11 +94,9 @@
 }
 @media (max-width: 640px) {
   .tl::before {
-    left: 15px;
+    left: calc(1rem + 15px);
   }
 }
-
-/* ---- Seeding ring ---- */
 
 /* ---- Leaving rows ---- */
 .row-leave {

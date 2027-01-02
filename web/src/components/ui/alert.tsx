@@ -4,14 +4,14 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "flex gap-3 border p-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
+  "flex gap-3 rounded-xl border bg-popover p-3.5 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        info: "bg-card",
-        success: "border-success bg-card text-success",
-        warning: "border-warning bg-card",
-        error: "border-destructive bg-card text-destructive",
+        info: "border-input",
+        success: "border-success/60 text-success",
+        warning: "border-warning/60 [&>svg]:text-warning",
+        error: "border-destructive/60 text-destructive",
       },
     },
     defaultVariants: { variant: "info" },

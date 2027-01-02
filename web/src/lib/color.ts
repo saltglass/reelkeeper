@@ -1,6 +1,6 @@
 /**
  * Colour maths for the Custom theme: from one accent colour, work out the
- * accent parts of a theme (buttons, links, focus ring, edge print) that still meet
+ * accent parts of a theme (buttons, links, focus ring, logo) that still meet
  * the contrast rules of the built-in themes (4.5:1 for text, 3:1 for the
  * focus ring). Ported from a design prototype.
  */
@@ -86,30 +86,77 @@ function fitContrast(
   return c;
 }
 
-/** The theme variables the Custom theme sets, by their CSS names in index.css. */
+/**
+ * The projector beam and the film reel in the accent, by lightness. The accent
+ * keeps its full strength, and only the beam's near end is pale: a pale tint
+ * of most colours looks grey. `limit` is the luminance that keeps page text
+ * over it readable: at most that on the dark ground, at least that on the
+ * light one. The amber originals are in styles/background.css.
+ */
+const sceneLights = {
+  dark: {
+    "beam-near": { l: 78, limit: 0.7 },
+    "beam-mid": { l: 60, limit: 0.55 },
+    "beam-far": { l: 54, limit: 0.4 },
+    "beam-dust": { l: 88, limit: 0.9 },
+    "reel-glow": { l: 60, limit: 0.44 },
+    "reel-line": { l: 72, limit: 0.65 },
+  },
+  light: {
+    "beam-near": { l: 68, limit: 0.4 },
+    "beam-mid": { l: 66, limit: 0.38 },
+    "beam-far": { l: 66, limit: 0.38 },
+    "beam-dust": { l: 42, limit: 0 },
+    "reel-glow": { l: 62, limit: 0.3 },
+    "reel-line": { l: 40, limit: 0 },
+  },
+} as const;
+type SceneVar = keyof (typeof sceneLights)["dark"];
+
+function sceneColours(h: number, s: number, base: "dark" | "light"): Record<SceneVar, string> {
+  const colour = ({ l, limit }: { l: number; limit: number }) => {
+    let light = l;
+    let c = hsl(h, s, light);
+    while (
+      light > 0 &&
+      light < 100 &&
+      (base === "dark" ? luminance(c) > limit : luminance(c) < limit)
+    ) {
+      light += base === "dark" ? -1 : 1;
+      c = hsl(h, s, light);
+    }
+    return c;
+  };
+  return Object.fromEntries(
+    Object.entries(sceneLights[base]).map(([name, v]) => [name, colour(v)]),
+  ) as Record<SceneVar, string>;
+}
+
+/** The theme variables the Custom theme sets, by their CSS names in index.css
+ * and styles/background.css. */
 export type ThemeVars = Record<
-  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "edge" | "logo",
+  "primary" | "primary-foreground" | "ring" | "link" | "accent-foreground" | "logo" | SceneVar,
   string
 >;
 
-/** The grounds of the two bases (index.css): the sheet, and the darkest or
- * lightest fill text sits on (the current menu item). */
+/** The grounds of the two bases, as solid colours: a panel with the default
+ * background behind it, and the current menu item on that panel. */
 const bases = {
-  dark: { background: "#1b1a19", accent: "#2a2927" },
-  light: { background: "#efebe3", accent: "#e0dbd0" },
+  dark: { background: "#2b2826", accent: "#454240" },
+  light: { background: "#efebe4", accent: "#ddd6cb" },
 } as const;
 
 /**
- * The Custom theme: the contact sheet with your accent in place of the
- * orange. Only the accent changes (buttons, links, the focus ring, edge print
- * and the logo); the sheet and the film stay as they are.
+ * The Custom theme: Dark or Light with your accent in place of the orange.
+ * Only the accent changes: buttons, links, the focus ring, the logo, and the
+ * light of the projector beam and film reel backgrounds.
  */
 export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeVars {
   const [h, s0, l0] = hexToHsl(accent);
   const s = Math.max(45, s0);
   const dark = base === "dark";
   const ground = bases[base];
-  // Text in the accent colour must read on the sheet and on the menu fill.
+  // Text in the accent colour must read on a panel and on the menu fill.
   const link = dark
     ? fitContrast(h, Math.min(s, 95), 68, ground.accent, 4.5, 2)
     : fitContrast(h, Math.min(s, 85), 38, ground.accent, 4.5, -2);
@@ -130,12 +177,12 @@ export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeV
   }
 
   return {
+    ...sceneColours(h, s, base),
     primary,
     "primary-foreground": primaryFg,
     ring: link,
     link,
     "accent-foreground": link,
-    edge: link,
     logo: dark ? primary : link,
   };
 }

@@ -127,26 +127,19 @@ function goalProgress(
   return Math.min(1, Math.max(...parts));
 }
 
-/** How far a torrent is towards its seeding goal: ten frames that light up,
- * with the percentage printed under them (static, no animation). */
-function GoalFrames({ progress, label }: { progress: number; label: string }) {
+/** How far a torrent is towards its seeding goal: a small bar with the
+ * percentage under it (static, no animation). */
+function GoalBar({ progress, label }: { progress: number; label: string }) {
   const pct = Math.floor(progress * 100);
-  const lit = Math.floor(pct / 10);
   return (
-    <div role="img" aria-label={label} className="flex w-12 flex-col gap-1">
-      <div className="grid h-3.5 grid-cols-5 gap-0.5">
-        {Array.from({ length: 10 }, (_, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: ten fixed frames
-            key={i}
-            className={cn(
-              "h-1.5",
-              i < lit ? (progress >= 1 ? "bg-success" : "bg-frame-lit") : "bg-muted",
-            )}
-          />
-        ))}
+    <div role="img" aria-label={label} className="w-12">
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full", progress >= 1 ? "bg-success" : "bg-downloading")}
+          style={{ width: `${pct}%` }}
+        />
       </div>
-      <span className="edge-print text-[11px]">{pct}%</span>
+      <span className="text-[13px] text-muted-foreground">{pct}%</span>
     </div>
   );
 }
@@ -167,7 +160,7 @@ function SeedingCard() {
           {goal && (goal.seedRatio > 0 || goal.seedHours > 0) && (
             <>
               {" "}
-              Each row of frames fills toward your goal:{" "}
+              Each bar fills toward your goal:{" "}
               {[
                 goal.seedRatio > 0 && `ratio ${goal.seedRatio}`,
                 goal.seedHours > 0 && `${goal.seedHours} hours`,
@@ -189,7 +182,7 @@ function SeedingCard() {
               them.
             </p>
           ) : (
-            <ul className="film mx-4 mb-4">
+            <ul className="border-t">
               {data.items.map((it, i) => (
                 <SeedingRow key={it.downloadId} item={it} off={off} index={i} goal={goal} />
               ))}
@@ -224,16 +217,16 @@ function SeedingRow({
   else pill = <Badge variant="success">Ready to remove</Badge>;
   return (
     <li
-      className="animate-rise grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-t px-1 py-4 first:border-t-0 sm:grid-cols-[3rem_minmax(0,1fr)_auto]"
+      className="animate-rise grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-t px-5 py-4 first:border-t-0 sm:grid-cols-[3rem_minmax(0,1fr)_auto]"
       style={riseStyle(index)}
     >
       {progress != null ? (
-        <GoalFrames
+        <GoalBar
           progress={progress}
           label={`${Math.floor(progress * 100)}% of the way to the seeding goal`}
         />
       ) : (
-        <span aria-hidden="true" className="h-3.5 w-12 bg-muted" />
+        <span aria-hidden="true" className="h-2 w-12 rounded-full bg-muted" />
       )}
       <div className="min-w-0 space-y-0.5">
         <p className="font-semibold break-words">
@@ -292,14 +285,14 @@ function LogCard() {
           </p>
         )}
         {shown.length > 0 && (
-          <ul className="film mx-4 mb-4">
+          <ul className="border-t">
             {shown.map((e, i) => {
               const badge = actionBadges[e.action];
               const dry = e.action.startsWith("would");
               return (
                 <li
                   key={e.id}
-                  className="animate-rise grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-4 border-t px-1 py-4 first:border-t-0"
+                  className="animate-rise grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-4 border-t px-5 py-4 first:border-t-0"
                   style={riseStyle(i)}
                 >
                   <span

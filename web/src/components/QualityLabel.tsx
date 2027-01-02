@@ -7,5 +7,5 @@ import { Badge } from "@/components/ui/badge";
  * inside the badge instead of spilling over.
  */
 export function QualityLabel(props: React.ComponentProps<typeof Badge>) {
-  return <Badge className="max-w-full rounded-md whitespace-normal wrap-anywhere" {...props} />;
+  return <Badge className="max-w-full whitespace-normal wrap-anywhere" {...props} />;
 }

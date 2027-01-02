@@ -110,7 +110,7 @@ function latency(ms: number) {
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg border bg-background px-3.5 py-3">
+    <div className="rounded-lg border bg-field px-3.5 py-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       {children}
     </div>

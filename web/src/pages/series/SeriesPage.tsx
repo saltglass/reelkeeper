@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
-import { CircleAlert, LayoutGrid, List, Plus, Search, Tv } from "lucide-react";
+import { CircleAlert, LayoutGrid, List, Search, Tv } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DevelopImg } from "@/components/DevelopImg";
-import { frameNumber, PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
+import { PosterCaption, PosterName, usePosterTitles } from "@/components/PosterTitle";
 import { QualityLabel } from "@/components/QualityLabel";
 import { SummaryLine } from "@/components/SummaryLine";
 import { Alert } from "@/components/ui/alert";
@@ -26,7 +26,6 @@ import { tmdbImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { PosterCheck, type Selection, SelectionBar, useSelection } from "../library/BulkEdit";
 import { PageHeader } from "../PageHeader";
-import { AddSeriesDialog } from "./AddSeriesDialog";
 import { progressText, seriesProgress } from "./progress";
 
 type Sort = "title" | "year" | "added" | "missing";
@@ -70,7 +69,6 @@ export function SeriesPage() {
   const [view, setViewState] = useState<"posters" | "table">(() =>
     read("reelkeeper-series-view", "posters"),
   );
-  const [adding, setAdding] = useState(false);
   const sel = useSelection();
 
   const setSort = (s: Sort) => {
@@ -162,15 +160,7 @@ export function SeriesPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Series"
-        description="Every show Reelkeeper keeps and watches for."
-        actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> Add series
-          </Button>
-        }
-      />
+      <PageHeader title="Series" description="Every show Reelkeeper keeps and watches for." />
 
       <div className="mb-6 space-y-4 empty:mb-0">
         {noTvRoots && (
@@ -261,10 +251,10 @@ export function SeriesPage() {
               aria-pressed={filter === c.value}
               onClick={() => setFilter(c.value)}
               className={cn(
-                "inline-flex min-h-9 cursor-pointer items-center gap-1.5 border px-3.5 text-sm font-medium transition-[background-color,border-color,transform] duration-[calc(200ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-px active:scale-95",
+                "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors duration-[calc(160ms*var(--m))]",
                 filter === c.value
-                  ? "border-primary/55 bg-accent text-accent-foreground"
-                  : "bg-card hover:border-input",
+                  ? "border-ring/60 bg-accent text-accent-foreground"
+                  : "border-input bg-muted hover:bg-accent",
               )}
             >
               {c.label}
@@ -319,22 +309,26 @@ export function SeriesPage() {
       <p className="mt-6 text-sm text-muted-foreground">
         {shown.length} of {series.data?.length ?? 0} series
       </p>
-
-      <AddSeriesDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 }
 
 /** Quality labels per version, chosen in Settings → General → Labels, as on Movies. */
-function VersionBadges({ s }: { s: SeriesSummary }) {
+/** Each version's label. In the poster grid the ones with files sit on the
+ * poster ("onDisk") and the others under it ("absent"). */
+function VersionBadges({ s, only }: { s: SeriesSummary; only?: "onDisk" | "absent" }) {
   // Until the setting loads nothing is shown (rather than briefly the wrong
   // thing); if it can't load, the defaults are used.
   const labels = useQuery(labelSettingsQuery);
   const parts = labels.data?.parts ?? (labels.isError ? defaultLabelParts : undefined);
   if (!parts) return null;
+  const versions = s.versions.filter(
+    (v) => !only || (only === "absent") === (v.files === 0 && v.missing === 0),
+  );
+  if (versions.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {s.versions.map((v) => {
+    <div className="flex flex-wrap gap-1.5">
+      {versions.map((v) => {
         const pieces =
           v.files === 0
             ? [parts.includes("profile") ? v.profileName : "", "not on disk"].filter(Boolean)
@@ -343,7 +337,7 @@ function VersionBadges({ s }: { s: SeriesSummary }) {
         return (
           <QualityLabel
             key={v.id}
-            variant={v.missing > 0 ? "warning" : v.files === 0 ? "neutral" : "info"}
+            variant={v.missing > 0 ? "warning" : "neutral"}
             title={v.missing > 0 ? `${v.missing} file(s) missing` : undefined}
           >
             {v.missing > 0 && <CircleAlert className="size-3" />}
@@ -381,11 +375,10 @@ function EpisodeProgress({ s }: { s: SeriesSummary }) {
   );
 }
 
-/** A poster frame. Keyboard focus and selection draw the grease pencil. */
-const posterTile = "grease group relative block aspect-[2/3] bg-muted text-white";
+const posterTile = "poster";
 
 const selectClass =
-  "min-h-10 rounded-lg border border-input bg-card px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
+  "min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
 
 type Status = { label: string; tone: "ok" | "warn" | "idle" };
 
@@ -399,7 +392,7 @@ function statusOf(s: SeriesSummary): Status {
 }
 
 const toneColor: Record<Status["tone"], string> = {
-  ok: "text-edge",
+  ok: "text-success",
   warn: "text-warning",
   idle: "text-muted-foreground",
 };
@@ -408,14 +401,14 @@ function PosterGrid({ series, sel }: { series: SeriesSummary[]; sel: Selection }
   const titles = usePosterTitles();
   return (
     <NearScreen>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(166px,1fr))]">
-        {series.map((s, i) => {
+      <ul className="glass glass-long grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-x-3.5 gap-y-5 p-4 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-x-[18px] sm:gap-y-6 sm:p-[22px]">
+        {series.map((s) => {
           const status = statusOf(s);
           const p = seriesProgress(s);
-          // Nothing on disk yet: not exposed, so the artwork is greyed out.
+          // Nothing on disk yet: so the artwork is greyed out.
           const unexposed = status.tone === "idle";
           return (
-            <NearItem key={s.id} className="poster-item film-cell animate-rise flex flex-col gap-2">
+            <NearItem key={s.id} className="poster-item animate-rise flex flex-col gap-2.5">
               {(near) => {
                 const body = (
                   <>
@@ -433,35 +426,43 @@ function PosterGrid({ series, sel }: { series: SeriesSummary[]; sel: Selection }
                 );
                 return (
                   <>
-                    {sel.selecting ? (
-                      <button
-                        type="button"
-                        aria-pressed={sel.selected.has(s.id)}
-                        aria-label={`${s.title} (${s.year})`}
-                        onClick={() => sel.toggle(s.id)}
-                        data-selected={sel.selected.has(s.id)}
-                        className={cn(
-                          posterTile,
-                          "w-full cursor-pointer text-left",
-                          unexposed && "unexposed",
-                        )}
-                      >
-                        {body}
-                        <PosterCheck checked={sel.selected.has(s.id)} />
-                      </button>
-                    ) : (
-                      <Link
-                        to="/series/$id"
-                        params={{ id: String(s.id) }}
-                        className={cn(posterTile, unexposed && "unexposed")}
-                      >
-                        {body}
-                      </Link>
-                    )}
-                    <p className={cn("edge-print truncate", toneColor[status.tone])}>
-                      <span className="text-edge">{frameNumber(i)} ▸</span> {s.year || "—"} ·{" "}
-                      {status.label}
-                    </p>
+                    <div className="relative">
+                      {sel.selecting ? (
+                        <button
+                          type="button"
+                          aria-pressed={sel.selected.has(s.id)}
+                          aria-label={`${s.title} (${s.year})`}
+                          onClick={() => sel.toggle(s.id)}
+                          data-selected={sel.selected.has(s.id)}
+                          className={cn(
+                            posterTile,
+                            "w-full cursor-pointer text-left",
+                            unexposed && "unexposed",
+                          )}
+                        >
+                          {body}
+                          <PosterCheck checked={sel.selected.has(s.id)} />
+                        </button>
+                      ) : (
+                        <Link
+                          to="/series/$id"
+                          params={{ id: String(s.id) }}
+                          className={cn(posterTile, unexposed && "unexposed")}
+                        >
+                          {body}
+                        </Link>
+                      )}
+                      <div className="poster-tags">
+                        <VersionBadges s={s} only="onDisk" />
+                      </div>
+                    </div>
+                    <div>
+                      {titles && <PosterCaption to="/series/$id" id={s.id} title={s.title} />}
+                      <p className={cn("truncate text-[13px] font-medium", toneColor[status.tone])}>
+                        <span className="text-muted-foreground">{s.year || "—"} ·</span>{" "}
+                        {status.label}
+                      </p>
+                    </div>
                     <div className="space-y-1.5">
                       <div className="space-y-1">
                         <Progress value={p.percent} label={`${s.title} episodes on disk`} />
@@ -469,11 +470,8 @@ function PosterGrid({ series, sel }: { series: SeriesSummary[]; sel: Selection }
                           {progressText(p.have, p.total)}
                         </p>
                       </div>
-                      {titles && (
-                        <PosterCaption to="/series/$id" id={s.id} title={s.title} year={s.year} />
-                      )}
                       <Attention s={s} />
-                      <VersionBadges s={s} />
+                      <VersionBadges s={s} only="absent" />
                     </div>
                   </>
                 );
@@ -488,31 +486,33 @@ function PosterGrid({ series, sel }: { series: SeriesSummary[]; sel: Selection }
 
 function SeriesTable({ series, sel }: { series: SeriesSummary[]; sel: Selection }) {
   return (
-    // The table sits on a strip of film; each row starts with its frame number.
-    <div className="film animate-rise overflow-x-auto">
+    <div className="glass glass-long overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="label-caps border-b text-left">
+        <thead className="border-b text-left text-[13px] text-muted-foreground">
           <tr>
             {sel.selecting && (
               <th className="w-10 px-3 py-2">
                 <span className="sr-only">Selected</span>
               </th>
             )}
-            <th className="w-12 px-3 py-2 font-normal">
-              <span className="sr-only">Frame</span>
-            </th>
-            <th className="px-3 py-2 font-normal">Title</th>
-            <th className="px-3 py-2 font-normal">Year</th>
-            <th className="px-3 py-2 font-normal">Episodes</th>
-            <th className="px-3 py-2 font-normal">Versions</th>
-            <th className="hidden px-3 py-2 text-right font-normal sm:table-cell">Size</th>
+            <th className="px-4 py-3 font-medium">Title</th>
+            <th className="px-4 py-3 font-medium">Year</th>
+            <th className="px-4 py-3 font-medium">Episodes</th>
+            <th className="px-4 py-3 font-medium">Versions</th>
+            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Size</th>
           </tr>
         </thead>
         <tbody className="divide-y">
-          {series.map((s, i) => (
-            <tr key={s.id} className="hover:bg-muted/50">
+          {series.map((s) => (
+            <tr
+              key={s.id}
+              className={cn(
+                "hover:bg-muted/50",
+                sel.selecting && sel.selected.has(s.id) && "row-selected",
+              )}
+            >
               {sel.selecting && (
-                <td className="px-3 py-3">
+                <td className="px-4 py-3">
                   <input
                     type="checkbox"
                     className="size-4"
@@ -522,16 +522,11 @@ function SeriesTable({ series, sel }: { series: SeriesSummary[]; sel: Selection 
                   />
                 </td>
               )}
-              <td className="edge-print px-3 py-3 align-top">{frameNumber(i)}</td>
-              {/* A selected row gets the grease-pencil loop around its title. */}
-              <td
-                className="grease grease-row px-3 py-3"
-                data-selected={sel.selecting && sel.selected.has(s.id)}
-              >
+              <td className="px-4 py-3">
                 <Link
                   to="/series/$id"
                   params={{ id: String(s.id) }}
-                  className="font-medium hover:underline"
+                  className="text-[15px] font-semibold hover:underline"
                 >
                   {s.title}
                 </Link>
@@ -539,16 +534,14 @@ function SeriesTable({ series, sel }: { series: SeriesSummary[]; sel: Selection 
                   <Attention s={s} />
                 </div>
               </td>
-              <td className="px-3 py-3 font-mono text-[13px] text-muted-foreground">
-                {s.year || "—"}
-              </td>
+              <td className="px-4 py-3 text-muted-foreground">{s.year || "—"}</td>
               <td className="min-w-32 px-3 py-3">
                 <EpisodeProgress s={s} />
               </td>
-              <td className="px-3 py-3">
+              <td className="px-4 py-3">
                 <VersionBadges s={s} />
               </td>
-              <td className="hidden px-3 py-3 text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground sm:table-cell">
+              <td className="hidden px-4 py-3 text-right whitespace-nowrap text-muted-foreground sm:table-cell">
                 {totalSize(s) > 0 ? formatBytes(totalSize(s)) : "—"}
               </td>
             </tr>

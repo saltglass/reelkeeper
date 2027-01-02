@@ -50,10 +50,10 @@ func TestUpgradesAPI(t *testing.T) {
 			t.Errorf("series folder: upgradeFound = %v, want true (ignored)", got)
 		}
 
-		// A movie added by hand always has upgrades on, whatever its folder says.
+		// A requested movie always has upgrades on, whatever its folder says.
 		off := add("movie", "")
 		rootID := int64(off["id"].(float64))
-		r := a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d,"monitored":false}`, rootID))
+		r := a.addMovie(rootID, false)
 		if r.status != 200 {
 			t.Fatalf("add movie: %d %s", r.status, r.raw)
 		}

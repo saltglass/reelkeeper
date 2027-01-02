@@ -67,7 +67,7 @@ describe("appearance", () => {
     expect(result.current.theme).toBe("light");
   });
 
-  it("moves a retired theme to the nearest contact-sheet theme", () => {
+  it("moves a retired theme to the nearest current theme", () => {
     localStorage.setItem("reelkeeper.appearance", JSON.stringify({ theme: "moss" }));
     expect(renderHook(() => useTheme()).result.current.theme).toBe("dark");
     resetAppearanceForTests();
@@ -98,6 +98,16 @@ describe("appearance", () => {
     act(() => a.result.current.update({ motion: "off" }));
     expect(root.dataset.motion).toBe("off");
     expect(b.result.current.appearance.motion).toBe("off");
+  });
+
+  it("shows the projector beam unless another background is chosen", () => {
+    localStorage.setItem("reelkeeper.appearance", JSON.stringify({ background: "disco" }));
+    const { result } = renderHook(() => useAppearance());
+    expect(result.current.appearance.background).toBe("beam");
+    expect(root.dataset.background).toBe("beam");
+    act(() => result.current.update({ background: "wall" }));
+    expect(root.dataset.background).toBe("wall");
+    expect(saved().background).toBe("wall");
   });
 
   it("offers every theme the stylesheet defines", () => {

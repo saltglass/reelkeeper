@@ -125,10 +125,10 @@ export function BackupsPage() {
               {upload.isPending ? <span className="spin" aria-hidden="true" /> : <Upload />}
               Upload a backup
             </Button>
+            {/* No accept filter: iOS greys out file types it has no name for, such as this one. */}
             <input
               ref={fileInput}
               type="file"
-              accept=".backup"
               aria-label="Backup file"
               className="sr-only"
               tabIndex={-1}

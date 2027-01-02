@@ -749,11 +749,7 @@ export interface paths {
          */
         get: operations["getMovies"];
         put?: never;
-        /**
-         * Add a movie by its TMDB ID
-         * @description Adds the movie (or another version of it) to the library, monitored. Nothing is downloaded yet.
-         */
-        post: operations["addMovie"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -767,7 +763,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search TMDB for movies to add */
+        /** Search TMDB for movies */
         get: operations["lookupMovies"];
         put?: never;
         post?: never;
@@ -1017,11 +1013,7 @@ export interface paths {
          */
         get: operations["getSeriesList"];
         put?: never;
-        /**
-         * Add a series by its TMDB ID
-         * @description Adds the series (or another version of it) to a TV media folder. Nothing is downloaded or created on disk yet.
-         */
-        post: operations["addSeries"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1036,7 +1028,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search TMDB for series to add
+         * Search TMDB for series
          * @description A trailing year narrows the search to series that started that year ("Doctor Who 2005").
          */
         get: operations["lookupSeries"];
@@ -3963,18 +3955,6 @@ export interface components {
             problems: number;
             current: boolean;
         };
-        AddSeries: {
-            tmdbId: number;
-            /** Format: int64 */
-            profileId: number;
-            /**
-             * Format: int64
-             * @description A TV media folder.
-             */
-            rootFolderId: number;
-            /** @default true */
-            monitored: boolean;
-        };
         SeriesLookupResult: {
             tmdbId: number;
             title: string;
@@ -4686,15 +4666,6 @@ export interface components {
             title: string;
             /** Format: date-time */
             createdAt: string;
-        };
-        AddMovie: {
-            tmdbId: number;
-            /** Format: int64 */
-            profileId: number;
-            /** Format: int64 */
-            rootFolderId: number;
-            /** @default true */
-            monitored: boolean;
         };
         LookupResult: {
             tmdbId: number;
@@ -6005,41 +5976,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
-    addMovie: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddMovie"];
-            };
-        };
-        responses: {
-            /** @description Added. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MovieDetail"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description That version of the movie is already in the library. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
     lookupMovies: {
         parameters: {
             query: {
@@ -6536,41 +6472,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-        };
-    };
-    addSeries: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddSeries"];
-            };
-        };
-        responses: {
-            /** @description Added. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeriesDetail"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description That version of the series is already in the library. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            422: components["responses"]["ValidationError"];
         };
     };
     lookupSeries: {

@@ -1255,24 +1255,6 @@ func (e TestNotificationJSONBodyChannel) Valid() bool {
 	}
 }
 
-// AddMovie defines model for AddMovie.
-type AddMovie struct {
-	Monitored    *bool `json:"monitored,omitempty"`
-	ProfileId    int64 `json:"profileId"`
-	RootFolderId int64 `json:"rootFolderId"`
-	TmdbId       int   `json:"tmdbId"`
-}
-
-// AddSeries defines model for AddSeries.
-type AddSeries struct {
-	Monitored *bool `json:"monitored,omitempty"`
-	ProfileId int64 `json:"profileId"`
-
-	// RootFolderId A TV media folder.
-	RootFolderId int64 `json:"rootFolderId"`
-	TmdbId       int   `json:"tmdbId"`
-}
-
 // AuthState defines model for AuthState.
 type AuthState struct {
 	Authenticated     bool `json:"authenticated"`
@@ -4416,9 +4398,6 @@ type ImportFromSonarrJSONRequestBody = SonarrImportRequest
 // PreviewSonarrImportJSONRequestBody defines body for PreviewSonarrImport for application/json ContentType.
 type PreviewSonarrImportJSONRequestBody = SonarrImportRequest
 
-// AddMovieJSONRequestBody defines body for AddMovie for application/json ContentType.
-type AddMovieJSONRequestBody = AddMovie
-
 // EditMoviesJSONRequestBody defines body for EditMovies for application/json ContentType.
 type EditMoviesJSONRequestBody = MoviesBulkEdit
 
@@ -4448,9 +4427,6 @@ type TestReleaseJSONRequestBody = TestReleaseInput
 
 // RemoveFromQueueJSONRequestBody defines body for RemoveFromQueue for application/json ContentType.
 type RemoveFromQueueJSONRequestBody RemoveFromQueueJSONBody
-
-// AddSeriesJSONRequestBody defines body for AddSeries for application/json ContentType.
-type AddSeriesJSONRequestBody = AddSeries
 
 // EditSeriesJSONRequestBody defines body for EditSeries for application/json ContentType.
 type EditSeriesJSONRequestBody = SeriesBulkEdit
@@ -4715,13 +4691,10 @@ type ServerInterface interface {
 	// GetMovies Every movie in the library
 	// (GET /movies)
 	GetMovies(w http.ResponseWriter, r *http.Request)
-	// AddMovie Add a movie by its TMDB ID
-	// (POST /movies)
-	AddMovie(w http.ResponseWriter, r *http.Request)
 	// EditMovies Change monitoring or upgrades for several movies at once
 	// (POST /movies/bulk)
 	EditMovies(w http.ResponseWriter, r *http.Request)
-	// LookupMovies Search TMDB for movies to add
+	// LookupMovies Search TMDB for movies
 	// (GET /movies/lookup)
 	LookupMovies(w http.ResponseWriter, r *http.Request, params LookupMoviesParams)
 	// DeleteMovie Delete a movie from Reelkeeper, and optionally its files
@@ -4811,13 +4784,10 @@ type ServerInterface interface {
 	// GetSeriesList Every series in the library
 	// (GET /series)
 	GetSeriesList(w http.ResponseWriter, r *http.Request)
-	// AddSeries Add a series by its TMDB ID
-	// (POST /series)
-	AddSeries(w http.ResponseWriter, r *http.Request)
 	// EditSeries Change monitoring for several series at once
 	// (POST /series/bulk)
 	EditSeries(w http.ResponseWriter, r *http.Request)
-	// LookupSeries Search TMDB for series to add
+	// LookupSeries Search TMDB for series
 	// (GET /series/lookup)
 	LookupSeries(w http.ResponseWriter, r *http.Request, params LookupSeriesParams)
 
@@ -5350,19 +5320,13 @@ func (_ Unimplemented) GetMovies(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// AddMovie Add a movie by its TMDB ID
-// (POST /movies)
-func (_ Unimplemented) AddMovie(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
-}
-
 // EditMovies Change monitoring or upgrades for several movies at once
 // (POST /movies/bulk)
 func (_ Unimplemented) EditMovies(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// LookupMovies Search TMDB for movies to add
+// LookupMovies Search TMDB for movies
 // (GET /movies/lookup)
 func (_ Unimplemented) LookupMovies(w http.ResponseWriter, r *http.Request, params LookupMoviesParams) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -5540,19 +5504,13 @@ func (_ Unimplemented) GetSeriesList(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// AddSeries Add a series by its TMDB ID
-// (POST /series)
-func (_ Unimplemented) AddSeries(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
-}
-
 // EditSeries Change monitoring for several series at once
 // (POST /series/bulk)
 func (_ Unimplemented) EditSeries(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// LookupSeries Search TMDB for series to add
+// LookupSeries Search TMDB for series
 // (GET /series/lookup)
 func (_ Unimplemented) LookupSeries(w http.ResponseWriter, r *http.Request, params LookupSeriesParams) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -7276,20 +7234,6 @@ func (siw *ServerInterfaceWrapper) GetMovies(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
-// AddMovie operation middleware
-func (siw *ServerInterfaceWrapper) AddMovie(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.AddMovie(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 // EditMovies operation middleware
 func (siw *ServerInterfaceWrapper) EditMovies(w http.ResponseWriter, r *http.Request) {
 
@@ -8117,20 +8061,6 @@ func (siw *ServerInterfaceWrapper) GetSeriesList(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetSeriesList(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// AddSeries operation middleware
-func (siw *ServerInterfaceWrapper) AddSeries(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.AddSeries(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -9502,9 +9432,6 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/movies", wrapper.GetMovies)
 	})
 	r.Group(func(r chi.Router) {
-		r.Post(options.BaseURL+"/movies", wrapper.AddMovie)
-	})
-	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/movies/lookup", wrapper.LookupMovies)
 	})
 	r.Group(func(r chi.Router) {
@@ -9554,9 +9481,6 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/series", wrapper.GetSeriesList)
-	})
-	r.Group(func(r chi.Router) {
-		r.Post(options.BaseURL+"/series", wrapper.AddSeries)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/series/lookup", wrapper.LookupSeries)

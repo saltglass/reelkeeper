@@ -30,7 +30,7 @@ import {
 } from "@/hooks/indexers";
 
 const selectClass =
-  "w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
+  "w-full min-h-11 rounded-lg border border-input bg-field px-3 text-sm transition-[border-color,box-shadow] duration-[calc(200ms*var(--m))] focus:border-ring focus:ring-4 focus:ring-ring/20 focus-visible:outline-none";
 
 /** Standard categories. Reelkeeper only looks for movies and TV. */
 const categoryChoices: { id: number; label: string; sub?: boolean }[] = [

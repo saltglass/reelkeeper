@@ -39,7 +39,7 @@ type wantedList struct {
 func wantedFixture(t *testing.T, a *app) (movieVersion, seriesVersion int64) {
 	t.Helper()
 	root := addMovieFixture(t, a)
-	r := a.do("POST", "/api/v1/movies", fmt.Sprintf(`{"tmdbId":438631,"profileId":1,"rootFolderId":%d}`, root))
+	r := a.addMovie(root, true)
 	if r.status != 200 {
 		t.Fatalf("add movie: %d %s", r.status, r.raw)
 	}
