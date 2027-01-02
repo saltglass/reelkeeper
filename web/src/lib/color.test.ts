@@ -30,16 +30,20 @@ describe("colour maths", () => {
     expect(contrast(v["primary-foreground"], v.primary)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("colours the beam and the reel in the accent, as bright as the amber", () => {
+  it("colours the beam and the reel in the accent, strong enough to see", () => {
     for (const base of ["dark", "light"] as const) {
-      const amber = buildCustomTheme("#f0a04b", base);
       for (const { hex } of accentPresets) {
         const v = buildCustomTheme(hex, base);
-        for (const name of ["beam-mid", "beam-far", "reel-glow", "reel-line"] as const) {
-          const off = Math.abs(hexToHsl(v[name])[0] - hexToHsl(hex)[0]);
+        const [hue, strength] = hexToHsl(hex);
+        for (const name of ["beam-near", "beam-mid", "beam-far", "reel-glow"] as const) {
+          const [h, s] = hexToHsl(v[name]);
+          const off = Math.abs(h - hue);
           expect(Math.min(off, 360 - off)).toBeLessThan(6);
-          expect(contrast(v[name], amber[name])).toBeLessThan(1.05);
+          expect(s).toBeGreaterThan(Math.max(45, strength) - 6);
         }
+        // Page text sits straight on the beam (styles/background.css).
+        const ink = base === "dark" ? "#000000" : "#ffffff";
+        expect(contrast(v["beam-mid"], ink)).toBeLessThan(base === "dark" ? 12.1 : 2.5);
       }
     }
   });

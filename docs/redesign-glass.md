@@ -38,8 +38,9 @@ film reel.
 - The sharp ones (wall, still, lights, reel) are frosted behind panels on wide
   screens and get a stronger tint on small ones.
 - The violet and cyan glow brings a violet accent, unless a Custom one is set.
-- A Custom accent also colours the beam and the film reel, as bright as the
-  amber they replace. The other backgrounds keep their own colours.
+- A Custom accent also colours the beam and the film reel, at full strength: a
+  tint as pale as the amber beam's looks grey in most colours. The other
+  backgrounds keep their own colours.
 - Their strengths (styles/background.css) keep page text outside panels near
   4.5:1 or better. Measure again after changing one.
 

@@ -43,8 +43,7 @@
 }
 
 /* The beam's and the film reel's colours. The Custom theme sets these names on
-   <html> in its own accent (lib/color.ts, which holds the same amber values
-   to match their brightness; change both). */
+   <html> in its own accent (lib/color.ts). */
 :root {
   --beam-near: #fff0d2;
   --beam-mid: #ffd596;

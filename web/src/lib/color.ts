@@ -87,41 +87,49 @@ function fitContrast(
 }
 
 /**
- * The amber of the projector beam and the film reel (styles/background.css;
- * keep the two in step).
+ * The projector beam and the film reel in the accent, by lightness. The accent
+ * keeps its full strength, and only the beam's near end is pale: a pale tint
+ * of most colours looks grey. `limit` is the luminance that keeps page text
+ * over it readable: at most that on the dark ground, at least that on the
+ * light one. The amber originals are in styles/background.css.
  */
-const sceneColours = {
+const sceneLights = {
   dark: {
-    "beam-near": "#fff0d2",
-    "beam-mid": "#ffd596",
-    "beam-far": "#e8964a",
-    "beam-dust": "#fff3dc",
-    "reel-glow": "#f0a04b",
-    "reel-line": "#ffc98c",
+    "beam-near": { l: 78, limit: 0.7 },
+    "beam-mid": { l: 60, limit: 0.55 },
+    "beam-far": { l: 54, limit: 0.4 },
+    "beam-dust": { l: 88, limit: 0.9 },
+    "reel-glow": { l: 60, limit: 0.44 },
+    "reel-line": { l: 72, limit: 0.65 },
   },
   light: {
-    "beam-near": "#ffb65c",
-    "beam-mid": "#f9a94e",
-    "beam-far": "#ffb65c",
-    "beam-dust": "#b9731f",
-    "reel-glow": "#f0a04b",
-    "reel-line": "#a8621a",
+    "beam-near": { l: 68, limit: 0.4 },
+    "beam-mid": { l: 66, limit: 0.38 },
+    "beam-far": { l: 66, limit: 0.38 },
+    "beam-dust": { l: 42, limit: 0 },
+    "reel-glow": { l: 62, limit: 0.3 },
+    "reel-line": { l: 40, limit: 0 },
   },
 } as const;
-type SceneVar = keyof (typeof sceneColours)["dark"];
+type SceneVar = keyof (typeof sceneLights)["dark"];
 
-/** `like` in another hue, just as bright, so text over it reads as well as before. */
-function rehue(like: string, h: number): string {
-  const s = hexToHsl(like)[1];
-  const target = luminance(like);
-  let lo = 0;
-  let hi = 100;
-  for (let i = 0; i < 20; i++) {
-    const mid = (lo + hi) / 2;
-    if (luminance(hsl(h, s, mid)) < target) lo = mid;
-    else hi = mid;
-  }
-  return hsl(h, s, hi);
+function sceneColours(h: number, s: number, base: "dark" | "light"): Record<SceneVar, string> {
+  const colour = ({ l, limit }: { l: number; limit: number }) => {
+    let light = l;
+    let c = hsl(h, s, light);
+    while (
+      light > 0 &&
+      light < 100 &&
+      (base === "dark" ? luminance(c) > limit : luminance(c) < limit)
+    ) {
+      light += base === "dark" ? -1 : 1;
+      c = hsl(h, s, light);
+    }
+    return c;
+  };
+  return Object.fromEntries(
+    Object.entries(sceneLights[base]).map(([name, v]) => [name, colour(v)]),
+  ) as Record<SceneVar, string>;
 }
 
 /** The theme variables the Custom theme sets, by their CSS names in index.css
@@ -168,12 +176,8 @@ export function buildCustomTheme(accent: string, base: "dark" | "light"): ThemeV
     pl += w >= k ? -1.5 : 1.5;
   }
 
-  const scene = Object.fromEntries(
-    Object.entries(sceneColours[base]).map(([name, amber]) => [name, rehue(amber, h)]),
-  ) as Record<SceneVar, string>;
-
   return {
-    ...scene,
+    ...sceneColours(h, s, base),
     primary,
     "primary-foreground": primaryFg,
     ring: link,
