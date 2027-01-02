@@ -1,8 +1,9 @@
 import { Check } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { controlClass } from "@/components/ui/input";
+import { controlClass, Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -152,49 +153,7 @@ export function AppearanceCard() {
 
         {appearance.theme === "custom" && (
           <div className="animate-rise flex flex-col gap-4 rounded-xl border border-input bg-field p-4">
-            <div className="flex flex-wrap items-center gap-3.5">
-              <label className="relative size-12 flex-none cursor-pointer">
-                <input
-                  type="color"
-                  aria-label="Accent colour"
-                  value={appearance.customAccent}
-                  onChange={(e) => update({ customAccent: e.target.value })}
-                  className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                />
-                <span
-                  className="block size-12 rounded-lg ring-1 ring-border ring-offset-[3px] ring-offset-card transition-[transform,background-color] duration-[calc(320ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] peer-hover:scale-[1.08] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring"
-                  style={{ background: appearance.customAccent }}
-                />
-              </label>
-              <div>
-                <div className="text-sm font-medium">Accent</div>
-                <div className="font-mono text-sm text-muted-foreground uppercase">
-                  {appearance.customAccent}
-                </div>
-              </div>
-              {/* biome-ignore lint/a11y/useSemanticElements: a plain row of round buttons, not a form fieldset */}
-              <div
-                className="ml-auto flex flex-wrap gap-2"
-                role="group"
-                aria-label="Suggested accents"
-              >
-                {accentPresets.map((p) => (
-                  <button
-                    key={p.hex}
-                    type="button"
-                    aria-label={p.name}
-                    aria-pressed={p.hex === accent}
-                    onClick={() => update({ customAccent: p.hex })}
-                    className={cn(
-                      "size-8 cursor-pointer rounded-full border-2 border-transparent transition-[transform,box-shadow] duration-[calc(300ms*var(--m))] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:scale-[1.15]",
-                      p.hex === accent &&
-                        "ring-2 ring-foreground ring-offset-2 ring-offset-background",
-                    )}
-                    style={{ background: p.hex }}
-                  />
-                ))}
-              </div>
-            </div>
+            <AccentPicker accent={accent} onChange={(customAccent) => update({ customAccent })} />
 
             <div className="flex flex-wrap items-center gap-3.5">
               <span className="min-w-12 text-sm font-medium">Base</span>
@@ -350,5 +309,101 @@ export function AppearanceCard() {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** The accent: a suggestion, a colour from the picker, or one typed as #rrggbb. */
+function AccentPicker({
+  accent,
+  onChange,
+}: {
+  accent: string;
+  onChange: (accent: string) => void;
+}) {
+  const [text, setText] = useState(accent);
+  const [wrong, setWrong] = useState(false);
+  useEffect(() => {
+    setText(accent);
+    setWrong(false);
+  }, [accent]);
+
+  // Also clears a mistyped colour when the one picked is already in use.
+  const pick = (hex: string) => {
+    setText(hex);
+    setWrong(false);
+    onChange(hex);
+  };
+  const commit = () => {
+    const hex = `#${text.trim().toLowerCase().replace(/^#/, "")}`;
+    const ok = /^#[0-9a-f]{6}$/.test(hex);
+    if (ok) pick(hex);
+    else setWrong(true);
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* biome-ignore lint/a11y/useSemanticElements: a plain row of round buttons, not a form fieldset */}
+      <div className="flex flex-wrap gap-2.5" role="group" aria-label="Suggested accents">
+        {accentPresets.map((p) => (
+          <button
+            key={p.hex}
+            type="button"
+            aria-label={p.name}
+            title={p.name}
+            aria-pressed={p.hex === accent}
+            onClick={() => pick(p.hex)}
+            className={cn(
+              "flex size-9 cursor-pointer items-center justify-center rounded-full border border-input",
+              p.hex === accent && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+            )}
+            style={{ background: p.hex }}
+          >
+            {p.hex === accent && (
+              <Check className="size-[18px] text-black" strokeWidth={2.5} aria-hidden="true" />
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+        <div className="min-w-48 flex-1">
+          <label htmlFor="accent-hex" className="text-sm font-medium">
+            Your own colour
+          </label>
+          <p
+            id="accent-help"
+            role={wrong ? "alert" : undefined}
+            className={cn("text-sm", wrong ? "text-destructive" : "text-muted-foreground")}
+          >
+            {wrong
+              ? "Use a colour like #14b8a6: a # and six of 0-9 and a-f."
+              : "A colour from the picker, or typed as #rrggbb."}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="color"
+            aria-label="Pick a colour"
+            title="Pick a colour"
+            value={accent}
+            onChange={(e) => pick(e.target.value)}
+            className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-field p-1"
+          />
+          <Input
+            id="accent-hex"
+            value={text}
+            spellCheck={false}
+            autoComplete="off"
+            className="w-32 font-mono"
+            aria-invalid={wrong}
+            aria-describedby="accent-help"
+            onChange={(e) => setText(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+            }}
+          />
+        </div>
+      </div>
+    </div>
   );
 }

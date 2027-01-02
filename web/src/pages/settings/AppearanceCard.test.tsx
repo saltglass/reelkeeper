@@ -30,21 +30,42 @@ describe("appearance card", () => {
   it("says what Match system follows, and hides the builder", async () => {
     await open();
     expect(screen.getByText(/Following your computer's appearance/)).toBeInTheDocument();
-    expect(screen.queryByLabelText("Accent colour")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Pick a colour")).not.toBeInTheDocument();
   });
 
   it("builds a custom accent with contrast checks and resets to orange", async () => {
     await open();
     await userEvent.click(screen.getByRole("button", { name: /^Custom/ }));
-    const picker = screen.getByLabelText("Accent colour");
+    const picker = screen.getByLabelText("Pick a colour");
     fireEvent.change(picker, { target: { value: "#f43f5e" } });
     expect(document.documentElement.style.getPropertyValue("--primary")).not.toBe("");
-    expect(screen.getAllByText("#f43f5e").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Your own colour")).toHaveValue("#f43f5e");
     expect(screen.getByText(/Button label \d+\.\d:1/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Light" }));
     expect(document.documentElement.dataset.theme).toBe("light");
     await userEvent.click(screen.getByRole("button", { name: "Reset to orange" }));
-    expect(screen.getAllByText("#f0a04b").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Your own colour")).toHaveValue("#f0a04b");
+  });
+
+  it("takes an accent typed by hand, with or without the #, and explains a wrong one", async () => {
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: /^Custom/ }));
+    const box = screen.getByLabelText("Your own colour");
+    const saved = () =>
+      JSON.parse(localStorage.getItem("reelkeeper.appearance") ?? "{}").customAccent;
+    await userEvent.clear(box);
+    await userEvent.type(box, "0EA5E9{Enter}");
+    expect(box).toHaveValue("#0ea5e9");
+    expect(saved()).toBe("#0ea5e9");
+    expect(screen.getByRole("button", { name: "Sky" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.clear(box);
+    await userEvent.type(box, "blue{Enter}");
+    expect(box).toBeInvalid();
+    expect(screen.getByText(/Use a colour like/)).toBeInTheDocument();
+    expect(saved()).toBe("#0ea5e9");
+    await userEvent.click(screen.getByRole("button", { name: "Sky" }));
+    expect(box).toBeValid();
+    expect(box).toHaveValue("#0ea5e9");
   });
 
   it("changes the background, which High contrast turns off", async () => {
